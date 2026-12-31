@@ -523,8 +523,8 @@ $("open-history").addEventListener("click", () => {
 /* ---------- suggestions ---------- */
 
 // Only opens GitHub with the text filled in; the visitor posts it there, so this page still
-// sends nothing. This site's own repo is private, so ideas go to the public one.
-const NEW_ISSUE = "https://github.com/WenLonG12345/twlworks-web/issues/new";
+// sends nothing.
+const NEW_ISSUE = "https://github.com/WenLonG12345/twlworks-invoice/issues/new";
 const suggestDialog = $<HTMLDialogElement>("suggest");
 
 for (const button of document.querySelectorAll("[data-suggest]"))
@@ -535,7 +535,7 @@ $<HTMLFormElement>("suggest-form").addEventListener("submit", (e) => {
 	const ideaForm = e.currentTarget as HTMLFormElement;
 	const idea = String(new FormData(ideaForm).get("idea")).trim();
 	const query = new URLSearchParams({
-		title: `Invoice idea: ${idea.split("\n")[0].slice(0, 70)}`,
+		title: `Idea: ${idea.split("\n")[0].slice(0, 70)}`,
 		body: `${idea}\n\n---\n_Submitted from invoice.twlworks.com (${document.documentElement.lang})_`,
 	});
 	window.open(`${NEW_ISSUE}?${query}`, "_blank", "noopener");
