@@ -37,10 +37,12 @@ const attrs = {
 	autocomplete,
 	placeholder: placeholder ?? (bare ? undefined : label),
 };
+// needed before saving, so the preview shows a faded stand-in while it is empty
+const hint = required || item ? (placeholder ?? label) : undefined;
 const multiline = kind === "line" || kind === "text";
 ---
 
-<label class:list={["f", { "f-text": multiline, "f-tall": kind === "text" && name }]}>
+<label class:list={["f", { "f-text": multiline, "f-tall": kind === "text" && name }]} data-hint={hint}>
 	<slot />
 	<span class="f-out" data-out={name} data-item-out={item} aria-hidden="true"></span>
 	{multiline ? (

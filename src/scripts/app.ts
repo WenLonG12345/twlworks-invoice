@@ -216,6 +216,7 @@ function render() {
 	for (const el of sheet.querySelectorAll<HTMLElement>("[data-out]"))
 		show(el, out[el.dataset.out as string]);
 
+	const noItems = inv.items.every(isBlankItem);
 	inv.items.forEach((item, n) => {
 		const row = itemList.children[n];
 		const amount = lineAmount(item);
@@ -226,7 +227,11 @@ function render() {
 			rate: rate === null || !item.rate.trim() ? item.rate : money(rate),
 			amount: amount === null ? "?" : money(amount),
 		};
-		row.toggleAttribute("data-empty", isBlankItem(item));
+		// the first row stays, or the table is a heading with nothing under it
+		row.toggleAttribute(
+			"data-empty",
+			isBlankItem(item) && !(noItems && n === 0),
+		);
 		for (const el of row.querySelectorAll<HTMLElement>("[data-item-out]"))
 			show(el, cells[el.dataset.itemOut as string]);
 	});

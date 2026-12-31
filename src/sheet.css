@@ -546,8 +546,17 @@
 		display: none;
 	}
 }
-.sheet:not([data-editing]) [data-empty] {
+.sheet:not([data-editing]) [data-empty]:not([data-hint]) {
 	display: none;
+}
+/* on screen only: the print rules below hide every empty field */
+.sheet:not([data-editing]) [data-empty][data-hint]::before {
+	content: attr(data-hint);
+	opacity: 0.5;
+}
+/* with nothing above it to add up, the total needs no line of its own */
+.sheet .s-sums > [data-section="tax"][data-empty] + .s-grand {
+	border-top: 0;
 }
 
 /* ---------- editing ---------- */

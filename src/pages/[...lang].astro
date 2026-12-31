@@ -63,7 +63,8 @@ const csp = vercel.headers[0].headers[0].value.replace(
 		<main class="bg-sand print:bg-white">
 			<form id="editor" aria-label={t.sheet} class="mx-auto max-w-[82rem] px-4 pt-6 pb-36 sm:px-8 min-[75rem]:grid min-[75rem]:grid-cols-[minmax(0,1fr)_15rem] min-[75rem]:gap-x-8 min-[75rem]:pb-14 print:block print:max-w-none print:p-0">
 				<div class="group">
-					<p class="mx-auto mb-4 max-w-[960px] text-warm not-group-has-[[data-editing]]:invisible print:hidden">{t.hint}</p>
+					<p class="mx-auto mb-4 max-w-[960px] text-warm not-group-has-[[data-editing]]:hidden print:hidden">{t.hint}</p>
+					<p class="mx-auto mb-4 max-w-[960px] text-warm group-has-[[data-editing]]:hidden print:hidden">{t.previewHint}</p>
 					<Sheet t={t} />
 				</div>
 				<Rail t={t} />

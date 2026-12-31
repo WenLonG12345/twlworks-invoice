@@ -3,6 +3,7 @@
 	"description": "Make an invoice in ringgit and save it as a PDF. No ads, no account, and nothing you type is uploaded.",
 	"heading": "Invoice generator",
 	"hint": "Fill in the boxes. Empty ones and 0% tax are left out of the PDF.",
+	"previewHint": "This is how your PDF will look. Faded text marks what is missing and won't be printed.",
 	"sheet": "Your invoice",
 	"addLogo": "Add logo",
 	"removeLogo": "Remove logo",
