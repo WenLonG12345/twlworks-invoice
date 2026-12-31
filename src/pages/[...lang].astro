@@ -225,8 +225,8 @@ const csp = vercel.headers[0].headers[0].value.replace(
 			</div>
 			<form id="suggest-form" class="mt-4 grid gap-4">
 				<p class="text-warm">{t.suggest.lede}</p>
-				{/* 500 Chinese characters still fit in a link GitHub accepts; 800 do not */}
-				<label class="field">{t.suggest.label}<textarea name="idea" rows="5" required maxlength="500" autofocus aria-describedby="suggest-note"></textarea></label>
+				{/* The text travels in a link. Signed-out visitors lose it at GitHub's sign-in when the link is too long: 350 Chinese characters survive, 500 do not. */}
+				<label class="field">{t.suggest.label}<textarea name="idea" rows="5" required maxlength="300" autofocus aria-describedby="suggest-note"></textarea></label>
 				<p id="suggest-note" class="text-sm text-warm">{t.suggest.note}</p>
 				<button class="btn btn-primary justify-self-start">{t.suggest.submit}</button>
 			</form>
