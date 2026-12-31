@@ -7,6 +7,7 @@ import {
 	isAutoNumber,
 	isBlank,
 	isBlankItem,
+	isHex,
 	lineAmount,
 	nextNumber,
 	normalize,
@@ -14,6 +15,7 @@ import {
 	parseQty,
 	parseRate,
 	parseTax,
+	readableShades,
 	TEXT_FIELDS,
 	type TextField,
 	today,
@@ -72,6 +74,9 @@ const sheet = $("sheet");
 const itemList = $("items");
 const dialog = $<HTMLDialogElement>("history");
 const pageTitle = document.title;
+// the radio stands for "my own colour"; the picker beside it holds which one
+const ownColour = $<HTMLInputElement>("own-colour");
+const colourPicker = $<HTMLInputElement>("colour-picker");
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 // covers radio groups too: RadioNodeList has a readable and writable .value
 const control = (name: TextField) => form.elements.namedItem(name) as Control;
@@ -114,6 +119,7 @@ function open(inv: Invoice) {
 	} catch {
 		// only remembers which invoice this tab had open
 	}
+	if (isHex(inv.accent)) ownColour.value = colourPicker.value = inv.accent;
 	for (const name of TEXT_FIELDS) control(name).value = inv[name];
 	itemList.replaceChildren(...inv.items.map(itemRow));
 	render();
@@ -174,6 +180,17 @@ function show(el: HTMLElement, text: string) {
 	el.closest(".f")?.toggleAttribute("data-empty", !text.trim());
 }
 
+function paint(accent: string) {
+	const own = isHex(accent);
+	form.dataset.accent = own ? "own" : accent;
+	const shades = own ? readableShades(accent) : null;
+	const ink = shades?.darkInk ? "var(--color-ink)" : "var(--color-paper)";
+	// an empty value removes the property, which hands back to the stylesheet
+	form.style.setProperty("--accent", own ? accent : "");
+	form.style.setProperty("--accent-text", shades?.text ?? "");
+	form.style.setProperty("--on-accent", shades ? ink : "");
+}
+
 function render() {
 	const inv = current;
 	const lang = inv.lang === "zh" ? "zh" : "en";
@@ -198,7 +215,7 @@ function render() {
 	sheet.lang = lang === "zh" ? "zh-Hans" : "en";
 	sheet.dataset.theme = inv.theme;
 	// on the form, so the theme thumbnails take the colour too
-	form.dataset.accent = inv.accent;
+	paint(inv.accent);
 
 	for (const el of sheet.querySelectorAll<HTMLElement>("[data-label]"))
 		el.textContent = labels[el.dataset.label as keyof typeof labels];
@@ -286,11 +303,23 @@ function changed() {
 
 /* ---------- form events ---------- */
 
+function useOwnColour() {
+	ownColour.value = colourPicker.value;
+	ownColour.checked = true;
+}
+
+// opening the picker already chooses the colour it shows
+colourPicker.addEventListener("click", () => {
+	useOwnColour();
+	changed();
+});
+
 form.addEventListener("submit", (e) => e.preventDefault());
 
 form.addEventListener("input", (e) => {
 	const el = e.target as HTMLInputElement;
 	if (el.type === "file") return;
+	if (el === colourPicker) useOwnColour();
 	// names wrap on paper but hold no line breaks; checked here so IME input is left alone
 	if (el.hasAttribute("data-one-line") && el.value.includes("\n"))
 		el.value = el.value.replaceAll("\n", " ");
@@ -489,6 +518,37 @@ $("open-history").addEventListener("click", () => {
 	$("history-status").textContent = "";
 	renderHistory();
 	dialog.showModal();
+});
+
+/* ---------- sharing the site (never the invoice) ---------- */
+
+let copiedTimer = 0;
+$("share-site").addEventListener("click", async (e) => {
+	const button = e.currentTarget as HTMLElement;
+	const url = document.querySelector<HTMLLinkElement>("link[rel=canonical]")
+		?.href as string;
+	// phones have a share menu with WhatsApp in it; on a computer a link is more use
+	if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+		try {
+			return await navigator.share({ title: pageTitle, url });
+		} catch (err) {
+			if ((err as DOMException).name === "AbortError") return;
+		}
+	}
+	try {
+		await navigator.clipboard.writeText(url);
+	} catch {
+		// copying was blocked: show the link so it can be copied by hand
+		prompt(msg.copyLink, url);
+		return;
+	}
+	button.dataset.done = "";
+	$("share-status").textContent = msg.linkCopied;
+	clearTimeout(copiedTimer);
+	copiedTimer = window.setTimeout(() => {
+		delete button.dataset.done;
+		$("share-status").textContent = "";
+	}, 2500);
 });
 
 $("new-invoice").addEventListener("click", () => {

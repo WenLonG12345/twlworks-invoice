@@ -1,0 +1,23 @@
+# Free invoice generator for Malaysia, by twlworks
+
+> A free web tool that makes PDF invoices for freelancers and small businesses in Malaysia. No ads, no account, no watermark. Invoice data stays in the user's browser and is never uploaded.
+
+## Facts
+
+- Price: free (RM 0). There is no paid version.
+- Currencies: MYR (shown as RM), SGD, USD, EUR, GBP, AUD, CNY, HKD, THB
+- Languages: English and Simplified Chinese, for both the page and the invoice
+- An invoice can include: logo, SSM number, line items, tax such as SST, amount paid and balance due, bank account, DuitNow QR, notes
+- Design: 8 themes, 5 ready-made colours, or any colour of your own
+- Output: PDF, made by the browser's own print window
+- Storage: this browser only, with a backup file the user can download and restore
+- It is not an LHDN e-Invoice. Nothing is submitted to MyInvois or validated by LHDN.
+
+## Pages
+
+- [Invoice generator](https://invoice.twlworks.com/): the tool, how to make an invoice, what to put on one, common questions
+- [发票生成器](https://invoice.twlworks.com/zh): the same page in Simplified Chinese
+
+## Who makes it
+
+- [twlworks](https://www.twlworks.com): custom software for Malaysian businesses

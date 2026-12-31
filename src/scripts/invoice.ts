@@ -62,6 +62,38 @@ export const THEMES = [
 export const ACCENTS = ["ink", "amber", "blue", "green", "plum"];
 export const LANGS = ["en", "zh"];
 
+/** Someone's own colour, in the form <input type="color"> gives it. */
+export const isHex = (s: string) => /^#[0-9a-f]{6}$/.test(s);
+
+const channels = (hex: string) =>
+	[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+/** WCAG relative luminance, 0 (black) to 1 (white). */
+function luminance(rgb: number[]) {
+	const [r, g, b] = rgb.map((v) => {
+		const c = v / 255;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Any colour can be picked, so a pale one must not make the invoice unreadable.
+ * Filled areas keep the exact colour; `text` is darkened until it reads on white,
+ * and `darkInk` says whether text on top of the fill should be dark.
+ */
+export function readableShades(hex: string) {
+	let rgb = channels(hex);
+	const fill = luminance(rgb);
+	// 5.4 on white leaves at least 4.5 on the pale tint behind totals
+	while (1.05 / (luminance(rgb) + 0.05) < 5.4)
+		rgb = rgb.map((v) => Math.floor(v * 0.96));
+	return {
+		text: `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`,
+		// 0.0105 is the luminance of --color-ink
+		darkInk: (fill + 0.05) / (0.0105 + 0.05) > 1.05 / (fill + 0.05),
+	};
+}
+
 /** "1,200.5" with 2 places -> 120050n. Empty is 0n, anything unreadable is null. */
 export function parseDecimal(
 	input: string,
@@ -176,7 +208,7 @@ export function normalize(raw: unknown): Invoice | null {
 		...text,
 		currency: pick(text.currency, CURRENCIES),
 		theme: pick(text.theme, THEMES),
-		accent: pick(text.accent, ACCENTS),
+		accent: isHex(text.accent) ? text.accent : pick(text.accent, ACCENTS),
 		lang: pick(text.lang, LANGS),
 		id: r.id,
 		updatedAt: Number.isFinite(r.updatedAt) ? (r.updatedAt as number) : 0,

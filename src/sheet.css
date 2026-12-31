@@ -1,9 +1,16 @@
 /*
- * The invoice itself. One markup, three themes, two layers:
+ * The invoice itself. One markup, one block per theme, two layers:
  * 1. The page: how it looks in the preview and the PDF. Every size is in em, so
  *    the preview is the A4 page scaled to fit. 1em = 3.5mm = 1/60 of its width.
  * 2. Editing (screen only, further down): the same places, shown as boxes.
  */
+/* --accent fills; --accent-text is the same colour where it is read on white, and
+   --on-accent is the text on a fill. They differ only for a colour someone picked
+   themselves: app.ts sets all three then, so a pale choice stays readable. */
+[data-accent] {
+	--accent-text: var(--accent);
+	--on-accent: var(--color-paper);
+}
 [data-accent="ink"] {
 	--accent: var(--accent-ink);
 }
@@ -29,18 +36,18 @@
 	/* the chosen colour reaches everything below; themes change these, and both
 	   the page and the editing layer read them */
 	--tint: color-mix(in oklab, var(--accent) 9%, var(--color-paper));
-	--rule: color-mix(in oklab, var(--accent) 28%, var(--color-paper));
-	--color-box: color-mix(in oklab, var(--accent) 34%, var(--color-paper));
-	--soft: var(--accent);
-	--word: var(--accent);
+	--rule: color-mix(in oklab, var(--accent-text) 28%, var(--color-paper));
+	--color-box: color-mix(in oklab, var(--accent-text) 34%, var(--color-paper));
+	--soft: var(--accent-text);
+	--word: var(--accent-text);
 	--word-size: 3.25rem;
 	--bar: var(--accent);
-	--bar-ink: var(--color-paper);
+	--bar-ink: var(--on-accent);
 	--bar-top: 0 solid;
 	--bar-bottom: 0 solid;
 	--bar-radius: var(--radius-md);
 	--due: var(--tint);
-	--due-ink: var(--accent);
+	--due-ink: var(--accent-text);
 	--pad: 4.6em;
 	box-sizing: border-box;
 	min-height: 84.857em; /* 297 / 3.5 */
@@ -250,7 +257,7 @@
 
 /* Bold: a full-bleed block of colour, and a total you can read across a desk */
 .sheet[data-theme="bold"] {
-	--word: var(--color-paper);
+	--word: var(--on-accent);
 
 	& .s-top {
 		display: flex;
@@ -260,7 +267,7 @@
 		margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
 		padding: var(--pad) var(--pad) 3em;
 		background: var(--accent);
-		color: var(--color-paper);
+		color: var(--on-accent);
 	}
 	& [data-image="logo"] img {
 		padding: 0.6em;
@@ -291,7 +298,7 @@
 		max-width: none;
 	}
 	& .s-total {
-		color: var(--accent);
+		color: var(--accent-text);
 		font-size: 3.4em;
 		font-weight: 800;
 		letter-spacing: -0.03em;
@@ -321,9 +328,11 @@
 
 /* Classic: the printed bill book from the stationery shop, ruled boxes and a red number */
 .sheet[data-theme="classic"] {
+	/* thin lines need the readable shade too */
+	--accent: var(--accent-text);
 	--rule: var(--accent);
 	--bar: transparent;
-	--bar-ink: var(--accent);
+	--bar-ink: var(--accent-text);
 	--bar-top: 0.12em solid var(--accent);
 	--bar-bottom: 0.12em solid var(--accent);
 	--bar-radius: 0;
@@ -333,7 +342,7 @@
 	--pad: 4.2em;
 
 	& .s-top {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	& .s-from {
 		flex-direction: column;
@@ -364,7 +373,7 @@
 	}
 	& .s-number::before {
 		content: "No.";
-		color: var(--accent);
+		color: var(--accent-text);
 		font-size: 0.75em;
 	}
 	& .s-strip {
@@ -407,7 +416,7 @@
 .sheet[data-theme="edge"] {
 	--edge: 1.7em;
 	--bar: transparent;
-	--bar-ink: var(--accent);
+	--bar-ink: var(--accent-text);
 	--bar-bottom: 0.18em solid var(--accent);
 	--bar-radius: 0;
 	padding-left: calc(var(--pad) + var(--edge));
@@ -421,7 +430,7 @@
 	--radius-md: 0.85rem;
 	--tint: color-mix(in oklab, var(--accent) 12%, var(--color-paper));
 	--bar: var(--tint);
-	--bar-ink: var(--accent);
+	--bar-ink: var(--accent-text);
 
 	& :is(.s-top, .s-foot > *) {
 		border-radius: 1.2em;
@@ -444,9 +453,11 @@
 
 /* Mono: typed, with dashed rules like a till receipt */
 .sheet[data-theme="mono"] {
+	/* thin lines need the readable shade too */
+	--accent: var(--accent-text);
 	--word-size: 2.5rem;
 	--bar: transparent;
-	--bar-ink: var(--accent);
+	--bar-ink: var(--accent-text);
 	--bar-top: 0.1em dashed var(--accent);
 	--bar-bottom: 0.1em dashed var(--accent);
 	--bar-radius: 0;
@@ -471,9 +482,11 @@
 
 /* Elegant: a light serif title and hairlines, no filled areas */
 .sheet[data-theme="elegant"] {
+	/* thin lines need the readable shade too */
+	--accent: var(--accent-text);
 	--word-size: 3.5rem;
 	--bar: transparent;
-	--bar-ink: var(--accent);
+	--bar-ink: var(--accent-text);
 	--bar-top: 0.07em solid var(--accent);
 	--bar-bottom: 0.07em solid var(--accent);
 	--bar-radius: 0;
@@ -499,11 +512,11 @@
 .sheet[data-theme="poster"] {
 	--word-size: 4.5rem;
 	--bar: transparent;
-	--bar-ink: var(--accent);
+	--bar-ink: var(--accent-text);
 	--bar-bottom: 0.3em solid var(--accent);
 	--bar-radius: 0;
 	--due: var(--accent);
-	--due-ink: var(--color-paper);
+	--due-ink: var(--on-accent);
 
 	& .s-top {
 		border-bottom: 0.7em solid var(--accent);
@@ -706,7 +719,7 @@
 				border: 1px dashed var(--color-box);
 				border-radius: var(--radius-md);
 				background: var(--tint);
-				color: var(--accent);
+				color: var(--accent-text);
 				font-family: var(--font-sans);
 				font-weight: 500;
 				text-align: center;
@@ -915,7 +928,7 @@
 			& .btn {
 				border-color: transparent;
 				background: var(--tint);
-				color: var(--accent);
+				color: var(--accent-text);
 				font-size: 1rem;
 				font-weight: 500;
 			}
@@ -1097,6 +1110,13 @@
 			}
 			& .s-number {
 				margin-top: 0.6rem;
+			}
+			/* room for 20261231-2 on the narrowest phones */
+			& .s-number .f > input {
+				padding-inline: 1.6rem 0.5rem;
+			}
+			& .s-number .f-pre {
+				padding-left: 0.5rem;
 			}
 			& :is(.s-sender, .s-to) {
 				max-width: none;

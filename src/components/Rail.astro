@@ -33,6 +33,11 @@ type Accent = keyof typeof t.accents;
 					</label>
 				))}
 			</div>
+			<label class="own-colour">
+				<input type="color" id="colour-picker" value="#0b7285" />
+				{t.ownColour}
+				<input type="radio" name="accent" id="own-colour" value="#0b7285" class="sr-only" aria-label={t.ownColour} />
+			</label>
 		</fieldset>
 		<div class="rail-pair">
 			<label class="field">{t.currency}<select name="currency">{CURRENCIES.map((c) => <option>{c}</option>)}</select></label>

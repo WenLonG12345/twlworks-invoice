@@ -1,0 +1,29 @@
+---
+import "@fontsource-variable/hanken-grotesk";
+import "@/styles.css";
+import en from "../../messages/en.json";
+import zh from "../../messages/zh.json";
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>{en.notFound} | twlworks</title>
+		<link rel="icon" href="/icon.png" type="image/png" />
+	</head>
+	<body class="bg-cream text-ink font-sans">
+		<main class="mx-auto grid max-w-[40rem] gap-10 px-4 py-24 sm:px-8">
+			<div>
+				<h1 class="text-2xl font-bold tracking-tight">{en.notFound}</h1>
+				<a class="link" href="/">{en.goHome}</a>
+			</div>
+			<div lang="zh-Hans">
+				<p class="text-2xl font-bold tracking-tight">{zh.notFound}</p>
+				<a class="link" href="/zh">{zh.goHome}</a>
+			</div>
+		</main>
+	</body>
+</html>

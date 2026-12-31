@@ -66,6 +66,94 @@
 	.btn-primary:active {
 		background: var(--color-ink-2);
 	}
+	/* Hallmark · component: header tools · genre: modern-minimal · theme: project tokens
+	 * states: default · hover · focus · active · success (share) · an error opens the
+	 * browser's own prompt; nothing here loads or is ever disabled */
+	.tools {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: --spacing(1);
+	}
+	.tool {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: --spacing(2);
+		min-height: --spacing(11);
+		padding-inline: --spacing(3);
+		border-radius: var(--radius-md);
+		font-weight: 600;
+		white-space: nowrap;
+		transition: background-color 120ms var(--ease-out);
+
+		& svg {
+			flex: none;
+			width: 1.125rem;
+			height: 1.125rem;
+		}
+		/* "Share" and "Copied" hold the same place, so nothing beside them moves */
+		& .swap {
+			display: inline-grid;
+			place-items: center start;
+
+			& > * {
+				grid-area: 1 / 1;
+			}
+			& > :last-child {
+				visibility: hidden;
+			}
+		}
+		&[data-done] .swap > :first-child {
+			visibility: hidden;
+		}
+		&[data-done] .swap > :last-child {
+			visibility: visible;
+		}
+	}
+	.tool:active {
+		background: var(--color-ink-3);
+	}
+	.tool-main {
+		margin-left: --spacing(2);
+		padding-inline: --spacing(3.5) --spacing(4);
+		background: var(--color-cream);
+		color: var(--color-ink);
+	}
+	.tool-main:active {
+		background: var(--color-line);
+	}
+	@media (hover: hover) {
+		.tool:hover:not(:active) {
+			background: var(--color-ink-2);
+		}
+		.tool-main:hover:not(:active) {
+			background: var(--color-sand);
+		}
+	}
+	/* phones: icon over label, so every button keeps its name */
+	@media (width < 48rem) {
+		.tools {
+			gap: 0;
+		}
+		.tool {
+			flex-direction: column;
+			gap: --spacing(0.5);
+			min-width: --spacing(13);
+			min-height: --spacing(12);
+			padding-inline: --spacing(1);
+			font-size: var(--text-xs);
+			line-height: 1.25;
+
+			& .swap {
+				justify-items: center;
+			}
+		}
+		.tool-main {
+			margin-left: --spacing(1);
+		}
+	}
+
 	.link {
 		display: inline-flex;
 		align-items: center;
@@ -302,6 +390,54 @@
 	}
 	.swatch:has(:focus-visible) {
 		outline: 2px solid var(--color-focus);
+	}
+
+	.own-colour {
+		display: flex;
+		align-items: center;
+		gap: --spacing(1);
+		margin-top: --spacing(1);
+		padding-right: --spacing(3);
+		border: 1px solid var(--color-box);
+		border-radius: var(--radius-md);
+		background: var(--color-paper);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		cursor: pointer;
+
+		/* 44px to touch, 28px to look at */
+		& [type="color"] {
+			appearance: none;
+			flex: none;
+			width: --spacing(11);
+			height: --spacing(11);
+			border: 0;
+			padding: --spacing(2);
+			background: none;
+			cursor: pointer;
+		}
+		& ::-webkit-color-swatch-wrapper {
+			padding: 0;
+		}
+		& ::-webkit-color-swatch {
+			border: 1px solid var(--color-box);
+			border-radius: 50%;
+		}
+		& ::-moz-color-swatch {
+			border: 1px solid var(--color-box);
+			border-radius: 50%;
+		}
+	}
+	.own-colour:has(:checked) {
+		border-color: var(--color-ink);
+		box-shadow: inset 0 0 0 1px var(--color-ink);
+	}
+	.own-colour:has(:focus-visible) {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+	.own-colour [type="color"]:focus-visible {
+		outline: none;
 	}
 
 	/* one line once it fits, with the main button at its natural size */

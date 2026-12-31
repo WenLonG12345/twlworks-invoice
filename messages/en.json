@@ -1,7 +1,7 @@
 {
-	"title": "Free invoice generator for Malaysia, no ads or sign-up | twlworks",
-	"description": "Make an invoice in ringgit and save it as a PDF. No ads, no account, and nothing you type is uploaded.",
-	"heading": "Invoice generator",
+	"title": "Free invoice generator for Malaysia, no sign-up | twlworks",
+	"description": "Make an invoice in ringgit and save it as a PDF. Free, with no ads and no account. Add your logo, DuitNow QR and SST. What you type stays in your browser.",
+	"heading": "Free invoice generator for Malaysia",
 	"hint": "Fill in the boxes. Empty ones and 0% tax are left out of the PDF.",
 	"previewHint": "This is how your PDF will look. Faded text marks what is missing and won't be printed.",
 	"sheet": "Your invoice",
@@ -64,16 +64,34 @@
 	"noInvoices": "No invoices yet. They appear here once you add a client or an item.",
 	"faq": [
 		{
+			"q": "Is it really free?",
+			"a": "Yes. There is no trial, no watermark and no paid version. twlworks builds custom software for Malaysian businesses, and made this tool to show its work.",
+			"link": "",
+			"href": ""
+		},
+		{
 			"q": "Where does my data go?",
-			"a": "Nowhere. Invoices are stored in this browser, and your browser makes the PDF. The page is blocked from sending data out. To check, open your browser's developer tools, choose Network, and edit the invoice. Our web host still sees ordinary visit information such as your IP address."
+			"a": "Nowhere. Invoices are stored in this browser, and your browser makes the PDF. The page is blocked from sending data out. To check, open your browser's developer tools, choose Network, and edit the invoice. Our web host still sees ordinary visit information such as your IP address.",
+			"link": "",
+			"href": ""
 		},
 		{
 			"q": "How do I get the PDF?",
-			"a": "Press Save PDF, then choose Save as PDF as the printer. On iPhone, press share in the print preview and save to Files. If nothing opens inside an app such as WeChat or Facebook, open this page in Safari or Chrome. If the page address appears on the PDF, turn off headers and footers in the print window."
+			"a": "Press Save PDF, then choose Save as PDF as the printer. On iPhone, press share in the print preview and save to Files. If nothing opens inside an app such as WeChat or Facebook, open this page in Safari or Chrome. If the page address appears on the PDF, turn off headers and footers in the print window.",
+			"link": "",
+			"href": ""
+		},
+		{
+			"q": "Can I use my own logo and colours?",
+			"a": "Yes. Add your logo at the top of the invoice, then choose one of 8 themes and a ready-made colour, or pick any colour of your own. If you pick a pale colour, text in that colour is darkened so your client can still read it.",
+			"link": "",
+			"href": ""
 		},
 		{
 			"q": "Is this an LHDN e-Invoice?",
-			"a": "No. This makes an ordinary PDF invoice. It isn't submitted to MyInvois or validated by LHDN. Check LHDN's current rules if your business has to issue e-Invoices."
+			"a": "No. This makes an ordinary PDF invoice. It isn't submitted to MyInvois or validated by LHDN. LHDN's notice of 30 August 2026 says small and medium businesses with yearly income or sales below RM3 million don't have to issue e-Invoices from 1 September 2026. Ask LHDN if you aren't sure about your business.",
+			"link": "Read LHDN's notice (PDF, in Malay)",
+			"href": "https://www.hasil.gov.my/wp-content/uploads/20260830-Kenyataan-Media-HASiL_AMBANG-PENGECUALIAN-E_INVOIS-DINAIKKAN.pdf"
 		}
 	],
 	"madeBy": "Made by twlworks, custom software for Malaysian businesses",
@@ -95,6 +113,35 @@
 		"duplicate": "Duplicate",
 		"delete": "Delete",
 		"confirmDelete": "Delete invoice {n}? This can't be undone.",
-		"noClient": "No client yet"
-	}
+		"noClient": "No client yet",
+		"linkCopied": "Website link copied",
+		"copyLink": "Copy this link to share the website:"
+	},
+	"share": "Share",
+	"copied": "Copied",
+	"shareLong": "Share this website",
+	"ownColour": "Your own colour",
+	"ogAlt": "Two sample invoices beside the words: Free invoice generator for Malaysia. No ads, no sign-up.",
+	"about": "This is a free invoice generator for freelancers and small businesses in Malaysia. Fill in the invoice, pick a theme and a colour, and save it as a PDF. There are no ads and no account, and what you type stays in your browser. Invoices can be in ringgit or 8 other currencies, in English or Chinese.",
+	"stepsTitle": "How to make an invoice",
+	"steps": [
+		"Enter your name or business, your client and the date. The invoice number is filled in for you.",
+		"Add each item with a quantity and a rate. The total adds up as you type.",
+		"Add your bank account or DuitNow QR so your client knows how to pay.",
+		"Pick a theme and a colour, press Save PDF, and send the file to your client."
+	],
+	"partsTitle": "What to put on an invoice in Malaysia",
+	"parts": [
+		"Your name or business name, address and contact, with your SSM number if you have one",
+		"Your client's name and address",
+		"An invoice number you haven't used before, and the date",
+		"What you did or sold, with the quantity, rate and amount",
+		"The total, with SST on its own line if your business is registered for it",
+		"When and how to pay: a due date, and a bank account or DuitNow QR"
+	],
+	"partsNote": "This is a general checklist, not tax or legal advice.",
+	"faqTitle": "Common questions",
+	"updated": "Last updated 31 December 2026",
+	"notFound": "This page doesn't exist",
+	"goHome": "Go to the invoice generator"
 }

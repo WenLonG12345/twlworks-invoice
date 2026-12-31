@@ -8,6 +8,7 @@ import {
 	nextNumber,
 	normalize,
 	parseDecimal,
+	readableShades,
 	today,
 	totals,
 } from "./invoice";
@@ -66,6 +67,18 @@ test("normalize survives junk", () => {
 		currency: "MYR",
 		items: [{ desc: "", qty: "", rate: "" }],
 	});
+});
+
+test("a picked colour is kept, and always stays readable", () => {
+	expect(normalize({ id: "a", accent: "#ffd400" })?.accent).toBe("#ffd400");
+	expect(normalize({ id: "a", accent: "red;}" })?.accent).toBe("ink");
+	expect(readableShades("#0a3d91")).toEqual({
+		text: "#0a3d91",
+		darkInk: false,
+	});
+	expect(readableShades("#ffd400").darkInk).toBe(true);
+	expect(readableShades("#ffd400").text).not.toBe("#ffd400");
+	expect(readableShades("#ffffff").text).toMatch(/^#([0-6][0-9a-f])\1\1$/);
 });
 
 // just enough localStorage: keys are own enumerable properties, like the real one
