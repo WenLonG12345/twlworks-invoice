@@ -131,6 +131,10 @@ const csp = vercel.headers[0].headers[0].value.replace(
 						</span>
 						<span class="swap"><span>{t.share}</span><span>{t.copied}</span></span>
 					</button>
+					<button type="button" class="tool tool-wide" data-suggest aria-haspopup="dialog">
+						<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.25 2.5H2.75v8.25h2.5v3l3.5-3h4.5zM5.5 6.6h5"></path></svg>
+						{t.suggest.button}
+					</button>
 					<button type="button" class="tool tool-main" id="new-invoice" title={t.newLong}>
 						<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v11M2.5 8h11"></path></svg>
 						{t.new}
@@ -179,6 +183,7 @@ const csp = vercel.headers[0].headers[0].value.replace(
 					<p class="max-w-[24ch] text-2xl font-bold tracking-tight">
 						<a class="underline decoration-amber decoration-2 underline-offset-4" href="https://www.twlworks.com">{t.madeBy}</a>
 					</p>
+					<button type="button" class="btn mt-6" data-suggest aria-haspopup="dialog">{t.suggest.title}</button>
 					<p class="mt-4 text-sm text-warm">{t.updated}</p>
 				</div>
 				<div>
@@ -211,6 +216,20 @@ const csp = vercel.headers[0].headers[0].value.replace(
 				<label class="btn relative">{t.restore}<input type="file" id="restore" accept=".json,application/json" class="sr-only" /></label>
 				<p role="status" id="history-status" class="text-sm font-medium"></p>
 			</div>
+		</dialog>
+
+		<dialog id="suggest" aria-labelledby="suggest-title" class="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-white p-5 text-ink sm:p-6 backdrop:bg-ink/50 print:hidden">
+			<div class="flex items-center justify-between gap-4">
+				<h2 id="suggest-title" class="text-xl font-bold">{t.suggest.title}</h2>
+				<form method="dialog"><button class="btn">{t.close}</button></form>
+			</div>
+			<form id="suggest-form" class="mt-4 grid gap-4">
+				<p class="text-warm">{t.suggest.lede}</p>
+				{/* 500 Chinese characters still fit in a link GitHub accepts; 800 do not */}
+				<label class="field">{t.suggest.label}<textarea name="idea" rows="5" required maxlength="500" autofocus aria-describedby="suggest-note"></textarea></label>
+				<p id="suggest-note" class="text-sm text-warm">{t.suggest.note}</p>
+				<button class="btn btn-primary justify-self-start">{t.suggest.submit}</button>
+			</form>
 		</dialog>
 
 		<script type="application/json" id="messages" set:html={json(t.js)} />

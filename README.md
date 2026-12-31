@@ -29,6 +29,7 @@ bun run format:fix  # before committing
 ## Rules
 
 - **The privacy promise is the product.** No analytics, third-party scripts, or server code that receives invoice data. The CSP in `vercel.json` (also written into each page) sets `connect-src 'none'`. Don't loosen it, and keep Vercel Web Analytics and Speed Insights off.
+- "Suggest an idea" only opens a prefilled issue on GitHub in a new tab, so nothing is sent from this page. Ideas go to the public `twlworks-web` repo, because visitors can't open issues in this private one.
 - The PDF comes from the browser's print dialog. Check theme changes in print preview too, including an invoice longer than one page.
 - The CSP blocks inline scripts, `<style>` blocks and `style=""` attributes.
 

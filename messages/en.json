@@ -143,5 +143,13 @@
 	"faqTitle": "Common questions",
 	"updated": "Last updated 31 December 2026",
 	"notFound": "This page doesn't exist",
-	"goHome": "Go to the invoice generator"
+	"goHome": "Go to the invoice generator",
+	"suggest": {
+		"button": "Suggest",
+		"title": "Suggest an idea",
+		"lede": "Something missing, confusing or broken? Describe it, and it opens as a prefilled GitHub issue for you to post.",
+		"label": "Your suggestion",
+		"note": "Needs a GitHub account. Suggestions are public, so leave out client names and bank details.",
+		"submit": "Continue on GitHub"
+	}
 }

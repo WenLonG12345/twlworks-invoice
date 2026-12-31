@@ -133,6 +133,10 @@
 	}
 	/* phones: icon over label, so every button keeps its name */
 	@media (width < 48rem) {
+		/* no room; the same button is in the footer */
+		.tool-wide {
+			display: none;
+		}
 		.tools {
 			gap: 0;
 		}
@@ -194,6 +198,18 @@
 		background: var(--color-paper);
 		font-size: 1rem;
 		font-weight: 400;
+	}
+
+	.field textarea {
+		width: 100%;
+		border: 1px solid var(--color-box);
+		border-radius: var(--radius-md);
+		background: var(--color-paper);
+		padding: --spacing(3);
+		font-size: 1rem;
+		font-weight: 400;
+		line-height: 1.5;
+		resize: vertical;
 	}
 
 	/* ---------- settings and actions: a bar at the bottom, a rail when there is room ---------- */
