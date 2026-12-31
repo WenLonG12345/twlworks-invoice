@@ -34,6 +34,7 @@
 	"holder": "Account holder",
 	"qr": "DuitNow QR",
 	"notes": "Notes",
+	"notesHint": "Anything else your client should know",
 	"theme": "Theme",
 	"themes": {
 		"clean": "Clean",

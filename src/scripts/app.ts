@@ -1,4 +1,5 @@
 import {
+	currencySymbol,
 	formatDate,
 	formatMoney,
 	type Invoice,
@@ -168,7 +169,10 @@ function show(el: HTMLElement, text: string) {
 function render() {
 	const inv = current;
 	const lang = inv.lang === "zh" ? "zh" : "en";
-	const labels = LABELS[lang];
+	const labels = {
+		...LABELS[lang],
+		currency: currencySymbol(inv.currency),
+	};
 	const money = (cents: bigint) => formatMoney(cents, inv.currency);
 	const sums = totals(inv.items, inv.tax);
 	const readable =

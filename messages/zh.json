@@ -34,6 +34,7 @@
 	"holder": "户名",
 	"qr": "DuitNow 二维码",
 	"notes": "备注",
+	"notesHint": "其他需要告诉客户的信息",
 	"theme": "样式",
 	"themes": {
 		"clean": "简洁",

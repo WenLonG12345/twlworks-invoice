@@ -14,7 +14,7 @@
 	--color-ink-2: oklch(33% 0.008 67);
 	--color-warm: oklch(48% 0.012 60);
 	--color-line: oklch(86% 0.014 80);
-	--color-box: oklch(60% 0.013 70);
+	--color-box: oklch(80% 0.013 75);
 	--color-amber: oklch(60.5% 0.135 53);
 	--color-focus: var(--color-amber);
 	--color-danger: oklch(48% 0.17 28);

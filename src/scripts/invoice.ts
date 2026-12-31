@@ -92,11 +92,13 @@ export function totals(items: Item[], taxRate: string) {
 	return { subtotal, tax, total: subtotal + tax };
 }
 
+export const currencySymbol = (currency: string) =>
+	currency === "MYR" ? "RM" : currency;
+
 export function formatMoney(cents: bigint, currency: string) {
 	const digits = (cents < 0n ? -cents : cents).toString().padStart(3, "0");
 	const whole = digits.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, ",");
-	const symbol = currency === "MYR" ? "RM" : currency;
-	return `${cents < 0n ? "-" : ""}${symbol} ${whole}.${digits.slice(-2)}`;
+	return `${cents < 0n ? "-" : ""}${currencySymbol(currency)} ${whole}.${digits.slice(-2)}`;
 }
 
 /** Local calendar date as YYYY-MM-DD (toISOString would give yesterday before 8am in Malaysia). */

@@ -1,5 +1,5 @@
 ---
-// One value on the invoice. While editing it is a labelled box; in the preview
+// One value on the invoice. While editing it is a box; in the preview
 // and the PDF only the span shows, as plain text in the theme's type.
 interface Props {
 	label: string;
@@ -9,7 +9,7 @@ interface Props {
 	placeholder?: string;
 	// "line" wraps but holds no line breaks
 	kind?: "line" | "text" | "short" | "date";
-	// the invoice already prints a label right above this field
+	// the invoice already prints a label beside this field, so the box needs no hint
 	bare?: boolean;
 	required?: boolean;
 	maxlength?: number;
@@ -31,17 +31,17 @@ const {
 const attrs = {
 	name,
 	"data-item": item,
-	"aria-label": bare ? label : undefined,
+	"aria-label": label,
 	required,
 	maxlength,
 	autocomplete,
-	placeholder,
+	placeholder: placeholder ?? (bare ? undefined : label),
 };
 const multiline = kind === "line" || kind === "text";
 ---
 
-<label class:list={["f", { "f-text": multiline }]}>
-	{!bare && <span class="f-label">{label}</span>}
+<label class:list={["f", { "f-text": multiline, "f-tall": kind === "text" && name }]}>
+	<slot />
 	<span class="f-out" data-out={name} data-item-out={item} aria-hidden="true"></span>
 	{multiline ? (
 		<textarea {...attrs} rows="1" data-one-line={kind === "line" ? "" : undefined} />
