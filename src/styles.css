@@ -232,17 +232,79 @@
 			font-weight: 600;
 		}
 	}
+	/* ---------- panels: bottom sheets until there is room for the rail ---------- */
+
+	.panel-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: --spacing(4);
+
+		& h2 {
+			font-size: var(--text-lg);
+			font-weight: 700;
+		}
+	}
+	/* The settings have no dimmed backdrop: the invoice above has to show each choice
+	 * in its true colours. */
 	.rail-settings {
 		display: none;
 		gap: --spacing(4);
-		max-height: 60dvh;
-		overflow-y: auto;
-		/* room for focus rings inside the scroll area */
-		margin: --spacing(-1);
-		padding: --spacing(1) --spacing(1) --spacing(4);
+		color: inherit;
 	}
-	.rail[data-open] .rail-settings {
+	.rail-settings:popover-open {
 		display: grid;
+	}
+	@media (width < 75rem) {
+		.panel {
+			position: fixed;
+			inset: auto 0 0;
+			width: 100%;
+			max-width: 40rem;
+			max-height: 75dvh;
+			margin: 0 auto;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			border: 0;
+			border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+			background: var(--color-cream);
+			box-shadow: var(--shadow-raised);
+			padding: 0 --spacing(4) max(--spacing(4), env(safe-area-inset-bottom));
+			translate: 0 100%;
+			transition:
+				translate 240ms var(--ease-out),
+				display 240ms allow-discrete,
+				overlay 240ms allow-discrete;
+		}
+		.panel:is(:popover-open, [open]) {
+			translate: 0 0;
+
+			@starting-style {
+				translate: 0 100%;
+			}
+		}
+		.panel-head {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			margin-bottom: --spacing(-2);
+			background: var(--color-cream);
+			padding-block: --spacing(3) --spacing(2);
+		}
+	}
+	@media (width < 75rem) and (prefers-reduced-motion: reduce) {
+		.panel {
+			transition: none;
+		}
+	}
+	@media (width >= 75rem) {
+		.panel[open] {
+			width: 44rem;
+			margin: auto;
+			border-radius: var(--radius-xl);
+			background: var(--color-paper);
+			padding: --spacing(6);
+		}
 	}
 	.rail-actions {
 		display: flex;
@@ -276,16 +338,18 @@
 	}
 	.themes {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+		/* 8 themes: two full rows */
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: --spacing(2);
 	}
 	.theme {
 		position: relative;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
-		gap: --spacing(2);
+		gap: --spacing(1);
 		min-height: --spacing(14);
-		padding: --spacing(2);
+		padding: --spacing(2) --spacing(1);
 		border: 1px solid var(--color-line);
 		border-radius: var(--radius-md);
 		background: var(--color-paper);
@@ -381,6 +445,12 @@
 			background: var(--accent);
 		}
 	}
+	/* one row where the label fits beside the swatches, two where it does not */
+	.colours {
+		display: flex;
+		flex-wrap: wrap;
+		gap: --spacing(1) --spacing(2);
+	}
 	.swatches {
 		display: flex;
 		margin-inline-start: --spacing(-2);
@@ -413,9 +483,9 @@
 
 	.own-colour {
 		display: flex;
+		flex: 1 0 auto;
 		align-items: center;
 		gap: --spacing(1);
-		margin-top: --spacing(1);
 		padding-right: --spacing(3);
 		border: 1px solid var(--color-box);
 		border-radius: var(--radius-md);
@@ -487,15 +557,26 @@
 			padding: 0;
 		}
 		.rail-settings {
+			position: static;
 			display: grid;
 			max-height: none;
 			overflow: visible;
 			gap: --spacing(5);
-			margin: 0;
+			border: 0;
+			background: none;
 			padding: 0;
 		}
+		.rail-settings .panel-head,
 		.rail-toggle {
 			display: none;
+		}
+		.themes {
+			grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+		}
+		.theme {
+			flex-direction: row;
+			gap: --spacing(2);
+			padding: --spacing(2);
 		}
 		.rail-actions {
 			display: grid;

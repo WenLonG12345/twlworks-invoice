@@ -11,7 +11,12 @@ type Accent = keyof typeof t.accents;
 ---
 
 <aside class="rail" aria-label={t.settings}>
-	<div class="rail-settings" id="settings">
+	{/* a bottom sheet on phones; from 75rem the stylesheet keeps it open in the rail */}
+	<div class="panel rail-settings" id="settings" popover role="group" aria-labelledby="settings-title">
+		<div class="panel-head">
+			<h2 id="settings-title">{t.design}</h2>
+			<button type="button" class="btn" popovertarget="settings" popovertargetaction="hide">{t.close}</button>
+		</div>
 		<fieldset>
 			<legend>{t.theme}</legend>
 			<div class="themes">
@@ -26,6 +31,7 @@ type Accent = keyof typeof t.accents;
 		</fieldset>
 		<fieldset>
 			<legend>{t.accent}</legend>
+			<div class="colours">
 			<div class="swatches">
 				{ACCENTS.map((v) => (
 					<label class="swatch" data-accent={v} title={t.accents[v as Accent]}>
@@ -38,6 +44,7 @@ type Accent = keyof typeof t.accents;
 				{t.ownColour}
 				<input type="radio" name="accent" id="own-colour" value="#0b7285" class="sr-only" aria-label={t.ownColour} />
 			</label>
+			</div>
 		</fieldset>
 		<div class="rail-pair">
 			<label class="field">{t.currency}<select name="currency">{CURRENCIES.map((c) => <option>{c}</option>)}</select></label>
@@ -48,7 +55,7 @@ type Accent = keyof typeof t.accents;
 	</div>
 	<div class="rail-actions">
 		<p role="status" id="status"></p>
-		<button type="button" class="btn rail-toggle" id="toggle-settings" aria-expanded="false" aria-controls="settings">{t.design}</button>
+		<button type="button" class="btn rail-toggle" popovertarget="settings">{t.design}</button>
 		<button type="button" class="btn" id="toggle-preview" data-edit={t.edit} data-preview={t.previewButton}>{t.previewButton}</button>
 		<button type="button" class="btn btn-primary" id="save-pdf">{t.savePdf}</button>
 	</div>

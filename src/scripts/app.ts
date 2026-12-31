@@ -427,10 +427,18 @@ $("toggle-preview").addEventListener("click", () => {
 	sheet.scrollIntoView({ block: "nearest" });
 });
 
-$("toggle-settings").addEventListener("click", (e) => {
-	const open = $("settings").parentElement?.toggleAttribute("data-open");
-	(e.currentTarget as HTMLElement).setAttribute("aria-expanded", String(open));
+// the invoice stays in view above the settings, so each choice shows on it at once
+$("settings").addEventListener("toggle", (e) => {
+	if (
+		(e as ToggleEvent).newState === "open" &&
+		sheet.getBoundingClientRect().top > 0
+	)
+		sheet.scrollIntoView();
 });
+// a tablet turned sideways gets the rail, where the settings are always shown
+matchMedia("(width >= 75rem)").addEventListener("change", () =>
+	$("settings").hidePopover(),
+);
 
 $("save-pdf").addEventListener("click", () => {
 	if (!form.checkValidity()) {
@@ -455,7 +463,7 @@ function renderHistory() {
 			const li = document.createElement("li");
 			li.className = "flex flex-wrap items-center gap-x-4 py-3";
 			const text = document.createElement("div");
-			text.className = "mr-auto min-w-0 wrap-anywhere";
+			text.className = "mr-auto min-w-0 wrap-anywhere max-sm:basis-full";
 			const name = document.createElement("p");
 			name.className = "font-medium";
 			name.textContent = inv.toName || msg.noClient;
@@ -513,6 +521,18 @@ function renderHistory() {
 		}),
 	);
 }
+
+// a tap on the dimmed page closes it, as with the settings
+dialog.addEventListener("click", (e) => {
+	if (e.target !== dialog) return;
+	const box = dialog.getBoundingClientRect();
+	const inside =
+		e.clientX >= box.left &&
+		e.clientX <= box.right &&
+		e.clientY >= box.top &&
+		e.clientY <= box.bottom;
+	if (!inside) dialog.close();
+});
 
 $("open-history").addEventListener("click", () => {
 	$("history-status").textContent = "";

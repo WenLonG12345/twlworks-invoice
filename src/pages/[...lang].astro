@@ -205,9 +205,9 @@ const csp = vercel.headers[0].headers[0].value.replace(
 			</div>
 		</footer>
 
-		<dialog id="history" aria-labelledby="history-title" class="m-auto w-[min(44rem,calc(100vw-2rem))] rounded-xl bg-white p-5 text-ink sm:p-6 backdrop:bg-ink/50 print:hidden">
-			<div class="flex items-center justify-between gap-4">
-				<h2 id="history-title" class="text-xl font-bold">{t.history}</h2>
+		<dialog id="history" aria-labelledby="history-title" class="panel text-ink backdrop:bg-ink/50 print:hidden">
+			<div class="panel-head">
+				<h2 id="history-title">{t.history}</h2>
 				<form method="dialog"><button class="btn">{t.close}</button></form>
 			</div>
 			<p id="history-empty" class="mt-4 text-warm">{t.noInvoices}</p>
