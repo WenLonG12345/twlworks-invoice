@@ -559,6 +559,12 @@
 		display: none;
 	}
 }
+/* classic already prints "No." before the number */
+.sheet:not([data-theme="classic"]) .s-number
+	.f:not([data-empty])
+	> .f-out::before {
+	content: "#";
+}
 .sheet:not([data-editing]) [data-empty]:not([data-hint]) {
 	display: none;
 }
