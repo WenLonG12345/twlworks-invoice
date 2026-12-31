@@ -133,7 +133,7 @@
 	}
 	/* phones: icon over label, so every button keeps its name */
 	@media (width < 48rem) {
-		/* no room; the same button is in the footer */
+		/* no room; the same link is a button in the footer */
 		.tool-wide {
 			display: none;
 		}
@@ -200,16 +200,19 @@
 		font-weight: 400;
 	}
 
-	.field textarea {
+	.area {
 		width: 100%;
+		min-height: --spacing(32);
 		border: 1px solid var(--color-box);
 		border-radius: var(--radius-md);
 		background: var(--color-paper);
 		padding: --spacing(3);
-		font-size: 1rem;
-		font-weight: 400;
 		line-height: 1.5;
 		resize: vertical;
+		field-sizing: content;
+	}
+	.area:user-invalid {
+		border-color: var(--color-danger);
 	}
 
 	/* ---------- settings and actions: a bar at the bottom, a rail when there is room ---------- */

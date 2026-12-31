@@ -18,6 +18,7 @@ bun run format:fix  # before committing
 - `src/scripts/invoice.ts`: invoice shape, money maths (integer cents), numbering. No DOM.
 - `src/scripts/store.ts`: localStorage, images, backup and restore.
 - `src/scripts/app.ts`: editing, totals, history.
+- `src/pages/suggest.astro` + `src/scripts/suggestion.ts`: the suggestion form.
 - `src/components/Sheet.astro` + `src/sheet.css`: the invoice, which is also the editor. One markup, one CSS block per theme.
 - `src/components/Field.astro`: one value. A labelled box while editing, plain text in the preview and PDF.
 - `src/components/Rail.astro`: theme, colour, currency, language, preview, save. A bottom bar below 1200px, a side rail above.
@@ -29,7 +30,7 @@ bun run format:fix  # before committing
 ## Rules
 
 - **The privacy promise is the product.** No analytics, third-party scripts, or server code that receives invoice data. The CSP in `vercel.json` (also written into each page) sets `connect-src 'none'`. Don't loosen it, and keep Vercel Web Analytics and Speed Insights off.
-- "Suggest an idea" only opens a prefilled issue on GitHub in a new tab, so nothing is sent from this page.
+- `/suggest` is the one page that runs on a server. It opens an issue in this repo with `GITHUB_ISSUES_TOKEN` (a fine-grained token, this repo, Issues: read and write; set in Vercel). It must stay free of scripts: that is why it can't read the invoices saved in the browser. `vercel.json` leaves it out because it sets its own CSP.
 - The PDF comes from the browser's print dialog. Check theme changes in print preview too, including an invoice longer than one page.
 - The CSP blocks inline scripts, `<style>` blocks and `style=""` attributes.
 

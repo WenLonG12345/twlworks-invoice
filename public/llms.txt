@@ -11,6 +11,7 @@
 - Design: 8 themes, 5 ready-made colours, or any colour of your own
 - Output: PDF, made by the browser's own print window
 - Storage: this browser only, with a backup file the user can download and restore
+- Suggestions: a separate form at https://invoice.twlworks.com/suggest that can't see invoices. Suggestions are posted publicly on GitHub.
 - It is not an LHDN e-Invoice. Nothing is submitted to MyInvois or validated by LHDN.
 
 ## Pages

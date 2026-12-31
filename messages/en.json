@@ -71,7 +71,7 @@
 		},
 		{
 			"q": "Where does my data go?",
-			"a": "Nowhere. Invoices are stored in this browser, and your browser makes the PDF. The page is blocked from sending data out. To check, open your browser's developer tools, choose Network, and edit the invoice. Our web host still sees ordinary visit information such as your IP address.",
+			"a": "Nowhere. Invoices are stored in this browser, and your browser makes the PDF. The page is blocked from sending data out. To check, open your browser's developer tools, choose Network, and edit the invoice. Our web host still sees ordinary visit information such as your IP address. The suggestion form is a separate page that can't see your invoices, and sends only what you type in it.",
 			"link": "",
 			"href": ""
 		},
@@ -146,10 +146,17 @@
 	"goHome": "Go to the invoice generator",
 	"suggest": {
 		"button": "Suggest",
+		"buttonLong": "Suggest an idea",
 		"title": "Suggest an idea",
-		"lede": "Something missing, confusing or broken? Describe it, and it opens as a prefilled GitHub issue for you to post.",
+		"lede": "Something missing, confusing or broken in the invoice generator? Tell me and I'll look into it.",
 		"label": "Your suggestion",
-		"note": "Needs a GitHub account. Suggestions are public, so leave out client names and bank details.",
-		"submit": "Continue on GitHub"
+		"note": "No account needed. Your suggestion is posted publicly on GitHub, so leave out names, contacts and bank details.",
+		"send": "Send suggestion",
+		"failed": "Not sent. Your text is still here, so please try again in a while.",
+		"sentTitle": "Suggestion sent",
+		"sentBody": "Thank you. It's on the public to-do list for the invoice generator.",
+		"another": "Send another",
+		"back": "Back to the invoice",
+		"follow": "See all suggestions"
 	}
 }
