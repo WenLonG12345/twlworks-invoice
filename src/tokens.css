@@ -1,0 +1,34 @@
+/* Every colour, font and easing in the app. twlworks brand kit, same colours as twlworks-web. */
+@theme {
+	--font-sans:
+		"Hanken Grotesk Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+		system-ui, sans-serif;
+	--font-ledger:
+		"Times New Roman", Times, "Songti SC", SimSun, "Noto Serif SC", serif;
+
+	--color-paper: oklch(100% 0 0);
+	--color-paper-2: oklch(97.5% 0.005 85);
+	--color-cream: oklch(98.4% 0.007 85);
+	--color-sand: oklch(94.6% 0.012 85);
+	--color-ink: oklch(21.8% 0.005 67);
+	--color-ink-2: oklch(33% 0.008 67);
+	--color-warm: oklch(48% 0.012 60);
+	--color-line: oklch(86% 0.014 80);
+	--color-box: oklch(60% 0.013 70);
+	--color-amber: oklch(60.5% 0.135 53);
+	--color-focus: var(--color-amber);
+	--color-danger: oklch(48% 0.17 28);
+	--color-danger-soft: oklch(94% 0.025 28);
+	--color-serial: oklch(50% 0.185 28);
+
+	--accent-ink: var(--color-ink);
+	--accent-amber: oklch(49% 0.12 50);
+	--accent-blue: oklch(42.5% 0.135 260);
+	--accent-green: oklch(45% 0.09 160);
+	--accent-plum: oklch(42% 0.13 345);
+
+	--shadow-sheet:
+		0 1px 2px oklch(21.8% 0.005 67 / 0.12),
+		0 12px 32px oklch(21.8% 0.005 67 / 0.1);
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

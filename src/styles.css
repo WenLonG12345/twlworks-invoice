@@ -1,146 +1,334 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench (live document + settings rail)
+ * theme: project palette preserved (twlworks amber/cream · Hanken Grotesk) · tone: utilitarian
+ * nav: app bar, ink · footer: Ft5 statement + disclosure list · enrichment: none
+ * pre-emit critique: P4 H4 E4 S4 R4 V4
+ */
 @import "tailwindcss";
-
-/* twlworks brand kit, same values as twlworks-web */
-@theme {
-	--font-sans:
-		"Hanken Grotesk Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
-		system-ui, sans-serif;
-	--color-cream: hsl(40 43% 97%);
-	--color-sand: hsl(40 32% 93%);
-	--color-ink: hsl(30 8% 10%);
-	--color-warm: hsl(27 7% 38%);
-	--color-line: hsl(35 15% 82%);
-	--color-amber: hsl(27 63% 47%);
-	--color-danger: hsl(4 70% 40%);
-}
+@import "./tokens.css";
 
 @layer base {
 	:root {
 		color-scheme: light;
 		accent-color: var(--color-amber);
 	}
-	:focus-visible,
-	.has-focus-visible\:outline-2:has(:focus-visible) {
-		outline: 2px solid var(--color-amber);
+	html,
+	body {
+		overflow-x: clip;
+	}
+	html {
+		/* keeps a focused box clear of the fixed action bar */
+		scroll-padding-block: 1rem 8rem;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 	button,
-	select {
+	select,
+	summary {
 		cursor: pointer;
+	}
+	h1,
+	h2 {
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 }
 
 @layer components {
-	.group {
-		display: grid;
-		gap: --spacing(3);
-		min-width: 0;
-	}
-	.group > legend {
-		margin-bottom: --spacing(3);
-		font-size: var(--text-lg);
-		font-weight: 700;
-	}
-	.field {
-		display: grid;
-		align-content: end;
-		gap: --spacing(1);
-		min-width: 0;
-		font-size: var(--text-sm);
-		font-weight: 500;
-	}
-	.field :is(input, select, textarea) {
-		width: 100%;
-		min-width: 0;
-		min-height: --spacing(11);
-		padding: --spacing(2) --spacing(3);
-		border: 1px solid hsl(35 9% 55%);
-		border-radius: var(--radius-md);
-		background: white;
-		/* 16px keeps iOS from zooming in on focus */
-		font-size: 1rem;
-		font-weight: 400;
-	}
-	.field textarea {
-		field-sizing: content;
-		max-height: 12lh;
-	}
-	.field :user-invalid,
-	.field [aria-invalid="true"] {
-		border-color: var(--color-danger);
-		box-shadow: 0 0 0 1px var(--color-danger);
-	}
-	.error {
-		font-size: var(--text-sm);
-		font-weight: 500;
-		color: var(--color-danger);
-	}
-	.error:empty {
-		display: none;
-	}
-	.btn,
-	.btn-primary {
+	.btn {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		min-height: --spacing(11);
 		padding-inline: --spacing(4);
-		border: 1px solid var(--color-line);
-		border-radius: var(--radius-lg);
-		background: white;
-		font-weight: 500;
+		border: 1px solid var(--color-box);
+		border-radius: var(--radius-md);
+		background: var(--color-paper);
+		color: var(--color-ink);
+		font-weight: 600;
 		white-space: nowrap;
 		cursor: pointer;
+		transition: background-color 120ms var(--ease-out);
 	}
-	.btn:hover {
+	.btn:active {
 		background: var(--color-sand);
 	}
 	.btn:has(:focus-visible) {
-		outline: 2px solid var(--color-amber);
+		outline: 2px solid var(--color-focus);
 		outline-offset: 2px;
 	}
 	.btn-primary {
 		border-color: var(--color-ink);
 		background: var(--color-ink);
 		color: var(--color-cream);
-		font-weight: 700;
 	}
-	.btn-primary:hover {
-		background: hsl(30 8% 22%);
+	.btn-primary:active {
+		background: var(--color-ink-2);
 	}
 	.link {
-		min-height: --spacing(11);
 		display: inline-flex;
 		align-items: center;
+		min-height: --spacing(11);
+		white-space: nowrap;
 		text-decoration: underline;
-		text-decoration-color: var(--color-line);
+		text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);
 		text-underline-offset: 4px;
 	}
-	.link:hover {
+	.link:active {
 		text-decoration-color: currentColor;
 	}
-	.link[hidden] {
-		display: none;
+	@media (hover: hover) {
+		.btn:hover {
+			background: var(--color-sand);
+		}
+		.btn-primary:hover {
+			background: var(--color-ink-2);
+		}
+		.link:hover {
+			text-decoration-color: currentColor;
+		}
 	}
-	.image-field {
+
+	.field {
+		display: grid;
+		gap: --spacing(1);
+		min-width: 0;
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+	.field select {
+		width: 100%;
+		min-height: --spacing(11);
+		padding-inline: --spacing(3);
+		border: 1px solid var(--color-box);
+		border-radius: var(--radius-md);
+		background: var(--color-paper);
+		font-size: 1rem;
+		font-weight: 400;
+	}
+
+	/* ---------- settings and actions: a bar at the bottom, a rail when there is room ---------- */
+
+	.rail {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 20;
+		border-top: 1px solid var(--color-line);
+		background: var(--color-cream);
+		padding: --spacing(3) max(--spacing(4), env(safe-area-inset-left))
+			max(--spacing(3), env(safe-area-inset-bottom));
+
+		& legend {
+			margin-bottom: --spacing(1);
+			font-size: var(--text-sm);
+			font-weight: 600;
+		}
+	}
+	.rail-settings {
+		display: none;
+		gap: --spacing(4);
+		max-height: 60dvh;
+		overflow-y: auto;
+		/* room for focus rings inside the scroll area */
+		margin: --spacing(-1);
+		padding: --spacing(1) --spacing(1) --spacing(4);
+	}
+	.rail[data-open] .rail-settings {
+		display: grid;
+	}
+	.rail-actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: --spacing(3);
-		font-size: var(--text-sm);
+		gap: --spacing(2);
+
+		& p {
+			flex: 1 0 100%;
+			font-size: var(--text-sm);
+			color: var(--color-warm);
+		}
+		& p:empty {
+			display: none;
+		}
+		& p[data-error] {
+			font-weight: 600;
+			color: var(--color-danger);
+		}
+		& .btn {
+			padding-inline: --spacing(3);
+		}
+		& .btn-primary {
+			flex: 1;
+		}
 	}
-	.swatch {
-		width: --spacing(9);
-		height: --spacing(9);
-		border: 3px solid var(--color-cream);
-		border-radius: 50%;
-		background: var(--accent);
+	.rail-pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: --spacing(3);
+	}
+	.themes {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: --spacing(2);
+	}
+	.theme {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: --spacing(2);
+		min-height: --spacing(14);
+		padding: --spacing(2);
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-md);
+		background: var(--color-paper);
+		font-size: var(--text-sm);
+		font-weight: 600;
 		cursor: pointer;
 	}
-	.swatch:has(:checked) {
-		box-shadow: 0 0 0 2px var(--color-ink);
+	.theme:has(:checked) {
+		border-color: var(--color-ink);
+		box-shadow: inset 0 0 0 1px var(--color-ink);
+	}
+	.theme:has(:focus-visible) {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+	/* a miniature of each theme, in the chosen colour */
+	.thumb {
+		display: grid;
+		flex: none;
+		align-content: start;
+		gap: 4px;
+		width: 28px;
+		height: 38px;
+		padding: 5px 4px;
+		border: 1px solid var(--color-line);
+		background: var(--color-paper);
+
+		& i {
+			height: 2px;
+			background: var(--color-line);
+		}
+		& i:first-child {
+			width: 60%;
+			height: 4px;
+			background: var(--accent);
+		}
+	}
+	.thumb[data-thumb="bold"] {
+		padding: 0;
+
+		& i {
+			margin-inline: 4px;
+		}
+		& i:first-child {
+			width: auto;
+			height: 14px;
+			margin: 0;
+		}
+	}
+	.thumb[data-thumb="classic"] {
+		& i:first-child {
+			justify-self: center;
+		}
+		& i:nth-child(2) {
+			height: 12px;
+			border: 1px solid var(--accent);
+			background: none;
+		}
+	}
+	.swatches {
+		display: flex;
+		margin-inline-start: --spacing(-2);
+	}
+	.swatch {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: --spacing(11);
+		height: --spacing(11);
+		border-radius: 50%;
+		cursor: pointer;
+
+		&::before {
+			content: "";
+			width: --spacing(7);
+			height: --spacing(7);
+			border-radius: 50%;
+			background: var(--accent);
+		}
+	}
+	.swatch:has(:checked)::before {
+		box-shadow:
+			0 0 0 3px var(--color-cream),
+			0 0 0 5px var(--color-ink);
 	}
 	.swatch:has(:focus-visible) {
-		outline: 2px solid var(--color-amber);
-		outline-offset: 4px;
+		outline: 2px solid var(--color-focus);
+	}
+
+	/* one line once it fits, with the main button at its natural size */
+	@media (width >= 40rem) {
+		.rail-actions {
+			& p,
+			& p:empty {
+				display: block;
+				flex: 1;
+			}
+			& .btn {
+				padding-inline: --spacing(4);
+			}
+			& .btn-primary {
+				flex: none;
+			}
+		}
+	}
+	@media (width >= 75rem) {
+		.rail {
+			position: sticky;
+			inset: --spacing(6) auto auto;
+			display: grid;
+			gap: --spacing(6);
+			align-self: start;
+			border: 0;
+			background: none;
+			padding: 0;
+		}
+		.rail-settings {
+			display: grid;
+			max-height: none;
+			overflow: visible;
+			gap: --spacing(5);
+			margin: 0;
+			padding: 0;
+		}
+		.rail-toggle {
+			display: none;
+		}
+		.rail-actions {
+			display: grid;
+			border-top: 1px solid var(--color-line);
+			padding-top: --spacing(5);
+
+			/* always one line high, so saving never nudges the buttons */
+			& p,
+			& p:empty {
+				display: block;
+				min-height: 1lh;
+				order: 1;
+			}
+			& .btn-primary {
+				order: -1;
+			}
+		}
+		.themes {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.swatch:has(:checked)::before {
+			box-shadow:
+				0 0 0 3px var(--color-sand),
+				0 0 0 5px var(--color-ink);
+		}
 	}
 }

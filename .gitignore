@@ -35,3 +35,6 @@ yarn-error.log*
 
 .env
 
+
+# hallmark design memory is committed; its scan cache is not
+.hallmark/preflight.json

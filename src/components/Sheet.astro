@@ -10,7 +10,7 @@ const { t } = Astro.props;
 ---
 
 <div class="desk">
-	<article class="sheet" id="sheet" aria-label={t.sheet}>
+	<article class="sheet" id="sheet" data-editing aria-label={t.sheet}>
 		<header class="s-top">
 			<div class="s-from">
 				<ImageSlot name="logo" label={t.logo} add={t.addLogo} remove={t.removeLogo} />
@@ -29,11 +29,11 @@ const { t } = Astro.props;
 		<div class="s-strip">
 			<div class="s-to">
 				<p class="s-label" data-label="billTo"></p>
-				<div class="s-name"><Field kind="line" name="toName" label={t.clientName} required maxlength={120} /></div>
+				<div class="s-name"><Field kind="line" name="toName" bare label={t.clientName} required maxlength={120} /></div>
 				<Field kind="text" name="toDetail" label={t.clientDetails} maxlength={600} />
 			</div>
-			<div><p class="s-label" data-label="date"></p><Field kind="date" name="date" label={t.date} required /></div>
-			<div data-section="due"><p class="s-label" data-label="due"></p><Field kind="date" name="due" label={t.due} placeholder={t.addDate} /></div>
+			<div><p class="s-label" data-label="date"></p><Field kind="date" name="date" bare label={t.date} required /></div>
+			<div data-section="due"><p class="s-label" data-label="due"></p><Field kind="date" name="due" bare label={t.due} /></div>
 			<div class="s-due"><p class="s-label" data-label="totalDue"></p><p class="s-total" data-out="total"></p></div>
 		</div>
 
@@ -42,14 +42,14 @@ const { t } = Astro.props;
 			<tbody id="items"></tbody>
 		</table>
 		<div class="s-add">
-			<button type="button" id="add-item">{t.addItem}</button>
+			<button type="button" class="btn" id="add-item">{t.addItem}</button>
 			<span>{t.itemHint}</span>
 		</div>
 
 		<dl class="s-sums">
 			<div data-section="subtotal"><dt data-label="subtotal"></dt><dd data-out="subtotal"></dd></div>
 			<div data-section="tax">
-				<dt><span data-label="tax"></span> (<Field name="tax" label={t.tax} placeholder="0" maxlength={6} inputmode="decimal" />%)</dt>
+				<dt><span data-label="tax"></span> (<Field name="tax" bare label={t.tax} placeholder="0" maxlength={6} inputmode="decimal" />%)</dt>
 				<dd data-out="taxAmount"></dd>
 			</div>
 			<div class="s-grand"><dt data-label="total"></dt><dd data-out="total"></dd></div>
@@ -65,16 +65,16 @@ const { t } = Astro.props;
 					<Field name="holder" label={t.holder} maxlength={120} />
 				</div>
 			</div>
-			<div data-section="notes"><p class="s-label" data-label="notes"></p><Field kind="text" name="notes" label={t.notes} placeholder={t.notesHint} maxlength={2000} /></div>
+			<div data-section="notes"><p class="s-label" data-label="notes"></p><Field kind="text" name="notes" bare label={t.notes} maxlength={2000} /></div>
 		</div>
 	</article>
 </div>
 
 <template id="item-template">
 	<tr>
-		<td><Field kind="text" item="desc" label={t.desc} maxlength={500} /></td>
-		<td><span class="s-cell" data-label="qty"></span><Field item="qty" label={t.qty} placeholder="0" maxlength={15} inputmode="decimal" /></td>
-		<td><span class="s-cell" data-label="rate"></span><Field item="rate" label={t.rate} placeholder="0.00" maxlength={15} inputmode="text" /></td>
+		<td><Field kind="text" item="desc" bare label={t.desc} placeholder={t.descHint} maxlength={500} /></td>
+		<td><span class="s-cell" data-label="qty"></span><Field item="qty" bare label={t.qty} placeholder="0" maxlength={15} inputmode="decimal" /></td>
+		<td><span class="s-cell" data-label="rate"></span><Field item="rate" bare label={t.rate} placeholder="0.00" maxlength={15} inputmode="text" /></td>
 		<td>
 			<span class="s-cell" data-label="amount"></span><span data-item-out="amount"></span>
 			<button type="button" class="s-remove" data-remove aria-label={t.removeItem} title={t.removeItem}>

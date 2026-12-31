@@ -101,6 +101,7 @@ function createInvoice(from?: Invoice, replacing = ""): Invoice {
 
 function open(inv: Invoice) {
 	current = inv;
+	setPreview(false);
 	try {
 		sessionStorage.setItem("current", inv.id);
 	} catch {
@@ -178,7 +179,8 @@ function render() {
 
 	sheet.lang = lang === "zh" ? "zh-Hans" : "en";
 	sheet.dataset.theme = inv.theme;
-	sheet.dataset.accent = inv.accent;
+	// on the form, so the theme thumbnails take the colour too
+	form.dataset.accent = inv.accent;
 
 	for (const el of sheet.querySelectorAll<HTMLElement>("[data-label]"))
 		el.textContent = labels[el.dataset.label as keyof typeof labels];
@@ -357,8 +359,31 @@ addEventListener("afterprint", () => {
 	document.title = pageTitle;
 });
 
+/** The preview is the PDF page itself; editing puts the boxes back. */
+function setPreview(on: boolean) {
+	sheet.toggleAttribute("data-editing", !on);
+	const button = $("toggle-preview");
+	button.textContent =
+		(on ? button.dataset.edit : button.dataset.preview) ?? "";
+}
+
+$("toggle-preview").addEventListener("click", () => {
+	setPreview(sheet.hasAttribute("data-editing"));
+	sheet.scrollIntoView({ block: "nearest" });
+});
+
+$("toggle-settings").addEventListener("click", (e) => {
+	const open = $("settings").parentElement?.toggleAttribute("data-open");
+	(e.currentTarget as HTMLElement).setAttribute("aria-expanded", String(open));
+});
+
 $("save-pdf").addEventListener("click", () => {
-	if (!form.reportValidity()) return;
+	if (!form.checkValidity()) {
+		// the boxes must be visible for the browser to point at the problem
+		setPreview(false);
+		form.reportValidity();
+		return;
+	}
 	// asks the browser not to evict our storage; it may say no, hence the backup button
 	navigator.storage?.persist?.().catch(() => {});
 	document.title = [current.number, current.toName].filter(Boolean).join(" ");

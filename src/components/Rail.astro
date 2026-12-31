@@ -1,0 +1,50 @@
+---
+import { ACCENTS, CURRENCIES, THEMES } from "@/scripts/invoice";
+import type en from "../../messages/en.json";
+
+interface Props {
+	t: typeof en;
+}
+const { t } = Astro.props;
+type Theme = keyof typeof t.themes;
+type Accent = keyof typeof t.accents;
+---
+
+<aside class="rail" aria-label={t.settings}>
+	<div class="rail-settings" id="settings">
+		<fieldset>
+			<legend>{t.theme}</legend>
+			<div class="themes">
+				{THEMES.map((v) => (
+					<label class="theme">
+						<input type="radio" name="theme" value={v} class="sr-only" />
+						<span class="thumb" data-thumb={v} aria-hidden="true"><i></i><i></i><i></i></span>
+						{t.themes[v as Theme]}
+					</label>
+				))}
+			</div>
+		</fieldset>
+		<fieldset>
+			<legend>{t.accent}</legend>
+			<div class="swatches">
+				{ACCENTS.map((v) => (
+					<label class="swatch" data-accent={v} title={t.accents[v as Accent]}>
+						<input type="radio" name="accent" value={v} class="sr-only" aria-label={t.accents[v as Accent]} />
+					</label>
+				))}
+			</div>
+		</fieldset>
+		<div class="rail-pair">
+			<label class="field">{t.currency}<select name="currency">{CURRENCIES.map((c) => <option>{c}</option>)}</select></label>
+			<label class="field">{t.invoiceLanguage}
+				<select name="lang"><option value="en">English</option><option value="zh">中文</option></select>
+			</label>
+		</div>
+	</div>
+	<div class="rail-actions">
+		<p role="status" id="status"></p>
+		<button type="button" class="btn rail-toggle" id="toggle-settings" aria-expanded="false" aria-controls="settings">{t.design}</button>
+		<button type="button" class="btn" id="toggle-preview" data-edit={t.edit} data-preview={t.previewButton}>{t.previewButton}</button>
+		<button type="button" class="btn btn-primary" id="save-pdf">{t.savePdf}</button>
+	</div>
+</aside>

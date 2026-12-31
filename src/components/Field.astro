@@ -1,6 +1,6 @@
 ---
-// Text you edit where it sits on the invoice. The span is what shows and prints
-// (and sets the size); the control lies on top and only appears while focused.
+// One value on the invoice. While editing it is a labelled box; in the preview
+// and the PDF only the span shows, as plain text in the theme's type.
 interface Props {
 	label: string;
 	// a field of the invoice, or of one item
@@ -9,6 +9,8 @@ interface Props {
 	placeholder?: string;
 	// "line" wraps but holds no line breaks
 	kind?: "line" | "text" | "short" | "date";
+	// the invoice already prints a label right above this field
+	bare?: boolean;
 	required?: boolean;
 	maxlength?: number;
 	inputmode?: "decimal" | "text";
@@ -18,8 +20,9 @@ const {
 	label,
 	name,
 	item,
-	placeholder = label,
+	placeholder,
 	kind = "short",
+	bare,
 	required,
 	maxlength,
 	inputmode,
@@ -28,19 +31,21 @@ const {
 const attrs = {
 	name,
 	"data-item": item,
-	"aria-label": label,
+	"aria-label": bare ? label : undefined,
 	required,
 	maxlength,
 	autocomplete,
+	placeholder,
 };
 const multiline = kind === "line" || kind === "text";
 ---
 
-<span class:list={["f", { "f-text": multiline, "f-date": kind === "date" }]}>
-	<span data-out={name} data-item-out={item} data-placeholder={placeholder} aria-hidden="true"></span>
+<label class:list={["f", { "f-text": multiline }]}>
+	{!bare && <span class="f-label">{label}</span>}
+	<span class="f-out" data-out={name} data-item-out={item} aria-hidden="true"></span>
 	{multiline ? (
-		<textarea {...attrs} rows="1" placeholder={placeholder} data-one-line={kind === "line" ? "" : undefined} />
+		<textarea {...attrs} rows="1" data-one-line={kind === "line" ? "" : undefined} />
 	) : (
-		<input {...attrs} type={kind === "date" ? "date" : "text"} inputmode={inputmode} placeholder={placeholder} />
+		<input {...attrs} type={kind === "date" ? "date" : "text"} inputmode={inputmode} />
 	)}
-</span>
+</label>
