@@ -1,0 +1,97 @@
+---
+import "@fontsource-variable/hanken-grotesk";
+import "@/styles.css";
+import "@/sheet.css";
+import Editor from "@/components/Editor.astro";
+import Sheet from "@/components/Sheet.astro";
+import en from "../../messages/en.json";
+import zh from "../../messages/zh.json";
+import vercel from "../../vercel.json";
+
+export function getStaticPaths() {
+	return [
+		{ params: { lang: undefined }, props: { locale: "en" as const } },
+		{ params: { lang: "zh" }, props: { locale: "zh" as const } },
+	];
+}
+
+const { locale } = Astro.props;
+// typed as en, so `astro check` fails when zh is missing a key
+const t: typeof en = locale === "zh" ? zh : en;
+const url = (l: string) => new URL(l === "zh" ? "/zh" : "/", Astro.site).href;
+
+// Same policy as the response header, so it also holds on any other host.
+// Off in dev, where Vite needs a websocket. frame-ancestors only works as a header.
+const csp = vercel.headers[0].headers[0].value.replace(
+	/; frame-ancestors.*/,
+	"",
+);
+---
+
+<!doctype html>
+<html lang={locale === "zh" ? "zh-Hans" : "en"}>
+	<head>
+		<meta charset="utf-8" />
+		{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{t.title}</title>
+		<meta name="description" content={t.description} />
+		<link rel="canonical" href={url(locale)} />
+		<link rel="alternate" hreflang="en" href={url("en")} />
+		<link rel="alternate" hreflang="zh" href={url("zh")} />
+		<link rel="alternate" hreflang="x-default" href={url("en")} />
+		<meta property="og:title" content={t.title} />
+		<meta property="og:description" content={t.description} />
+		<meta property="og:url" content={url(locale)} />
+		<link rel="icon" href="/icon.png" type="image/png" />
+		<link rel="apple-touch-icon" href="/apple-icon.png" />
+	</head>
+	<body class="bg-cream text-ink font-sans print:bg-white">
+		<header class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-8 print:hidden">
+			<div class="mr-auto">
+				<h1 class="text-2xl font-bold tracking-tight">{t.heading}</h1>
+				<p class="text-warm">{t.intro}</p>
+			</div>
+			<a class="link" href={locale === "zh" ? "/" : "/zh"} hreflang={locale === "zh" ? "en" : "zh"} lang={locale === "zh" ? "en" : "zh-Hans"}>{t.otherLanguage}</a>
+			<button type="button" class="link" id="open-history">{t.history}</button>
+			<button type="button" class="btn" id="new-invoice">{t.new}</button>
+		</header>
+
+		<main class="mx-auto grid max-w-[90rem] gap-8 px-4 pb-28 sm:px-8 lg:grid-cols-[minmax(22rem,30rem)_minmax(0,1fr)] lg:pb-12 print:block print:max-w-none print:p-0">
+			<Editor t={t} />
+			<Sheet t={t} />
+		</main>
+
+		<footer class="border-t border-line print:hidden">
+			<div class="mx-auto grid max-w-[90rem] gap-8 px-4 pt-10 pb-28 sm:px-8 md:grid-cols-3 lg:pb-10">
+				{t.faq.map(({ q, a }) => (
+					<section>
+						<h2 class="font-bold">{q}</h2>
+						<p class="mt-1 max-w-[60ch] text-warm">{a}</p>
+					</section>
+				))}
+				<a class="link justify-self-start md:col-span-3" href="https://www.twlworks.com">{t.madeBy}</a>
+			</div>
+		</footer>
+
+		<dialog id="history" aria-labelledby="history-title" class="m-auto w-[min(44rem,calc(100vw-2rem))] rounded-xl bg-white p-5 text-ink sm:p-6 backdrop:bg-ink/50 print:hidden">
+			<div class="flex items-center justify-between gap-4">
+				<h2 id="history-title" class="text-xl font-bold">{t.history}</h2>
+				<form method="dialog"><button class="btn">{t.close}</button></form>
+			</div>
+			<p id="history-empty" class="mt-4 text-warm">{t.noInvoices}</p>
+			<ul id="history-list" class="mt-4 divide-y divide-line"></ul>
+			<p class="mt-5 border-t border-line pt-4 text-sm text-warm">{t.backupHint}</p>
+			<div class="mt-3 flex flex-wrap items-center gap-3">
+				<button type="button" class="btn" id="backup">{t.backup}</button>
+				<label class="btn has-focus-visible:outline-2">{t.restore}<input type="file" id="restore" accept=".json,application/json" class="sr-only" /></label>
+				<p role="status" id="history-status" class="text-sm font-medium"></p>
+			</div>
+		</dialog>
+
+		<script type="application/json" id="messages" set:html={JSON.stringify(t.js).replaceAll("<", "\\u003c")} />
+		<script>
+			import "@/scripts/app";
+		</script>
+	</body>
+</html>

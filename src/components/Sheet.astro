@@ -1,0 +1,97 @@
+---
+import { ACCENTS, THEMES } from "@/scripts/invoice";
+import type en from "../../messages/en.json";
+
+interface Props {
+	t: typeof en;
+}
+const { t } = Astro.props;
+type Theme = keyof typeof t.themes;
+type Accent = keyof typeof t.accents;
+---
+
+<section aria-label={t.preview} class="lg:sticky lg:top-4 lg:self-start print:static">
+	<div class="mb-4 flex flex-wrap items-end gap-x-6 gap-y-4 print:hidden">
+		<fieldset>
+			<legend class="mb-1 text-sm font-medium">{t.theme}</legend>
+			<div class="flex rounded-lg border border-line bg-white p-1">
+				{THEMES.map((v) => (
+					<label class="cursor-pointer rounded-md px-3 py-1.5 has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2">
+						<input type="radio" form="editor" name="theme" value={v} class="sr-only" />{t.themes[v as Theme]}
+					</label>
+				))}
+			</div>
+		</fieldset>
+		<fieldset>
+			<legend class="mb-1 text-sm font-medium">{t.accent}</legend>
+			<div class="flex gap-1 py-1">
+				{ACCENTS.map((v) => (
+					<label class="swatch" data-accent={v} title={t.accents[v as Accent]}>
+						<input type="radio" form="editor" name="accent" value={v} class="sr-only" aria-label={t.accents[v as Accent]} />
+					</label>
+				))}
+			</div>
+		</fieldset>
+		<label class="field text-sm">{t.invoiceLanguage}
+			<select form="editor" name="lang"><option value="en">English</option><option value="zh">中文</option></select>
+		</label>
+		<div class="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 border-t border-line bg-cream px-4 py-3 sm:px-8 lg:static lg:ml-auto lg:border-0 lg:p-0">
+			<p role="status" id="status" class="max-w-56 text-sm text-warm data-error:font-medium data-error:text-danger"></p>
+			<button type="button" class="btn-primary" id="save-pdf">{t.savePdf}</button>
+		</div>
+	</div>
+
+	<div class="desk">
+		<article class="sheet" id="sheet">
+			<header class="s-top">
+				<div class="s-from">
+					<img data-img="logo" alt="" hidden />
+					<div>
+						<p class="s-name" data-out="fromName" data-placeholder={t.yourName}></p>
+						<p class="s-lines" data-out="fromDetail"></p>
+						<p data-out="fromReg"></p>
+					</div>
+				</div>
+				<div class="s-title">
+					<p class="s-word" data-label="invoice"></p>
+					<p class="s-number" data-out="number"></p>
+				</div>
+			</header>
+
+			<div class="s-strip">
+				<div class="s-to">
+					<p class="s-label" data-label="billTo"></p>
+					<p class="s-name" data-out="toName" data-placeholder={t.clientName}></p>
+					<p class="s-lines" data-out="toDetail"></p>
+				</div>
+				<div><p class="s-label" data-label="date"></p><p data-out="date"></p></div>
+				<div data-section="due"><p class="s-label" data-label="due"></p><p data-out="due"></p></div>
+				<div class="s-due"><p class="s-label" data-label="totalDue"></p><p class="s-total" data-out="total"></p></div>
+			</div>
+
+			<table>
+				<thead><tr><th scope="col" data-label="item"></th><th scope="col" data-label="qty"></th><th scope="col" data-label="rate"></th><th scope="col" data-label="amount"></th></tr></thead>
+				<tbody id="sheet-items"></tbody>
+			</table>
+
+			<dl class="s-sums">
+				<div data-section="tax"><dt data-label="subtotal"></dt><dd data-out="subtotal"></dd></div>
+				<div data-section="tax"><dt data-out="taxLabel"></dt><dd data-out="taxAmount"></dd></div>
+				<div class="s-grand"><dt data-label="total"></dt><dd data-out="total"></dd></div>
+			</dl>
+
+			<div class="s-foot">
+				<div data-section="pay" class="s-pay">
+					<img data-img="qr" alt="DuitNow QR" hidden />
+					<div>
+						<p class="s-label" data-label="payTo"></p>
+						<p data-out="bank"></p>
+						<p class="s-account" data-out="account"></p>
+						<p data-out="holder"></p>
+					</div>
+				</div>
+				<div data-section="notes"><p class="s-label" data-label="notes"></p><p class="s-lines" data-out="notes"></p></div>
+			</div>
+		</article>
+	</div>
+</section>

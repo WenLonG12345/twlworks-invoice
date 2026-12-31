@@ -1,0 +1,78 @@
+---
+import { CURRENCIES } from "@/scripts/invoice";
+import type en from "../../messages/en.json";
+
+interface Props {
+	t: typeof en;
+}
+const { t } = Astro.props;
+---
+
+<form id="editor" aria-label={t.form} autocomplete="on" class="grid content-start gap-8 print:hidden">
+	<fieldset class="group">
+		<legend>{t.from}</legend>
+		<label class="field">{t.yourName}<input name="fromName" required maxlength="120" autocomplete="name" /></label>
+		<label class="field">{t.yourDetails}<textarea name="fromDetail" rows="2" maxlength="600"></textarea></label>
+		<label class="field">{t.reg}<input name="fromReg" maxlength="60" autocomplete="off" /></label>
+		<div class="image-field" data-image="logo" role="group" aria-label={t.logo}>
+			<span class="font-medium">{t.logo}</span>
+			<label class="btn">{t.chooseImage}<input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-label={`${t.logo}: ${t.chooseImage}`} /></label>
+			<button type="button" class="link" hidden aria-label={`${t.logo}: ${t.removeImage}`}>{t.removeImage}</button>
+		</div>
+	</fieldset>
+
+	<fieldset class="group">
+		<legend>{t.client}</legend>
+		<label class="field">{t.clientName}<input name="toName" required maxlength="120" autocomplete="off" /></label>
+		<label class="field">{t.clientDetails}<textarea name="toDetail" rows="2" maxlength="600" autocomplete="off"></textarea></label>
+	</fieldset>
+
+	<fieldset class="group">
+		<legend>{t.details}</legend>
+		<div class="grid grid-cols-2 gap-3">
+			<label class="field">{t.number}<input name="number" required maxlength="40" autocomplete="off" /></label>
+			<label class="field">{t.currency}<select name="currency">{CURRENCIES.map((c) => <option>{c}</option>)}</select></label>
+			<label class="field">{t.date}<input type="date" name="date" required /></label>
+			<label class="field">{t.due}<input type="date" name="due" /></label>
+		</div>
+	</fieldset>
+
+	<fieldset class="group">
+		<legend>{t.items}</legend>
+		<ul id="items" class="grid gap-3"></ul>
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+			<button type="button" class="btn" id="add-item">{t.addItem}</button>
+			<p class="text-sm text-warm">{t.itemHint}</p>
+		</div>
+		<label class="field max-w-40">{t.tax}<input name="tax" inputmode="decimal" maxlength="6" autocomplete="off" aria-describedby="tax-hint tax-error" /></label>
+		<p id="tax-hint" class="-mt-2 text-sm text-warm">{t.taxHint}</p>
+		<p id="tax-error" class="error"></p>
+	</fieldset>
+
+	<fieldset class="group">
+		<legend>{t.payment}</legend>
+		<label class="field">{t.bank}<input name="bank" maxlength="80" autocomplete="off" /></label>
+		<div class="grid grid-cols-2 gap-3">
+			<label class="field">{t.account}<input name="account" maxlength="40" autocomplete="off" spellcheck="false" /></label>
+			<label class="field">{t.holder}<input name="holder" maxlength="120" autocomplete="off" /></label>
+		</div>
+		<div class="image-field" data-image="qr" role="group" aria-label={t.qr}>
+			<span class="font-medium">{t.qr}</span>
+			<label class="btn">{t.chooseImage}<input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-label={`${t.qr}: ${t.chooseImage}`} /></label>
+			<button type="button" class="link" hidden aria-label={`${t.qr}: ${t.removeImage}`}>{t.removeImage}</button>
+		</div>
+		<label class="field">{t.notes}<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+	</fieldset>
+</form>
+
+<template id="item-template">
+	<li class="grid grid-cols-[1fr_1fr_auto] items-end gap-3 rounded-lg border border-line bg-white p-3">
+		<label class="field col-span-3">{t.desc}<textarea data-item="desc" rows="1" required maxlength="500"></textarea></label>
+		<label class="field">{t.qty}<input data-item="qty" inputmode="decimal" required maxlength="15" autocomplete="off" /></label>
+		<label class="field">{t.rate}<input data-item="rate" inputmode="text" required maxlength="15" autocomplete="off" /></label>
+		<button type="button" class="btn px-3" data-remove aria-label={t.removeItem}>
+			<svg aria-hidden="true" viewBox="0 0 16 16" class="h-6 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"></path></svg>
+		</button>
+		<p class="error col-span-3"></p>
+	</li>
+</template>

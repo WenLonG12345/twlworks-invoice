@@ -1,0 +1,485 @@
+import {
+	formatDate,
+	formatMoney,
+	type Invoice,
+	type Item,
+	isAutoNumber,
+	isBlank,
+	isBlankItem,
+	lineAmount,
+	nextNumber,
+	normalize,
+	parseQty,
+	parseRate,
+	parseTax,
+	TEXT_FIELDS,
+	type TextField,
+	today,
+	totals,
+} from "./invoice";
+import * as store from "./store";
+
+// words printed on the invoice, in the invoice's own language (not the page's)
+const LABELS = {
+	en: {
+		invoice: "Invoice",
+		billTo: "Bill to",
+		date: "Date",
+		due: "Due date",
+		totalDue: "Total due",
+		item: "Item",
+		qty: "Quantity",
+		rate: "Rate",
+		amount: "Amount",
+		subtotal: "Subtotal",
+		tax: "Tax",
+		total: "Total",
+		payTo: "Pay to",
+		notes: "Notes",
+	},
+	zh: {
+		invoice: "发票",
+		billTo: "客户",
+		date: "日期",
+		due: "付款期限",
+		totalDue: "应付总额",
+		item: "项目",
+		qty: "数量",
+		rate: "单价",
+		amount: "金额",
+		subtotal: "小计",
+		tax: "税",
+		total: "总计",
+		payTo: "付款至",
+		notes: "备注",
+	},
+};
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+	document.getElementById(id) as T;
+const msg = JSON.parse($("messages").textContent ?? "{}") as Record<
+	string,
+	string
+>;
+const form = $<HTMLFormElement>("editor");
+const sheet = $("sheet");
+const itemList = $("items");
+const dialog = $<HTMLDialogElement>("history");
+const pageTitle = document.title;
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+// covers radio groups too: RadioNodeList has a readable and writable .value
+const control = (name: TextField) => form.elements.namedItem(name) as Control;
+
+let current: Invoice;
+
+/* ---------- creating and opening ---------- */
+
+const numbersInUse = (exceptId = "") =>
+	store
+		.listInvoices()
+		.filter((i) => i.id !== exceptId)
+		.map((i) => i.number);
+
+/** A fresh invoice that keeps what stays the same from one invoice to the next. */
+function createInvoice(from?: Invoice, replacing = ""): Invoice {
+	const date = today();
+	const inv = normalize({
+		lang: document.documentElement.lang.startsWith("zh") ? "zh" : "en",
+		tax: "0",
+		...from,
+		id: crypto.randomUUID(),
+		date,
+		due: "",
+		number: nextNumber(date, numbersInUse(replacing)),
+		toName: "",
+		toDetail: "",
+		items: [],
+	});
+	if (!inv) throw new Error("unreachable: id is always valid");
+	return inv;
+}
+
+function open(inv: Invoice) {
+	current = inv;
+	try {
+		sessionStorage.setItem("current", inv.id);
+	} catch {
+		// only remembers which invoice this tab had open
+	}
+	for (const name of TEXT_FIELDS) control(name).value = inv[name];
+	itemList.replaceChildren(...inv.items.map(itemRow));
+	render();
+}
+
+function itemRow(item: Item) {
+	const row = $<HTMLTemplateElement>("item-template").content.cloneNode(
+		true,
+	) as DocumentFragment;
+	for (const el of row.querySelectorAll<HTMLInputElement>("[data-item]"))
+		el.value = item[el.dataset.item as keyof Item];
+	return row.firstElementChild as HTMLElement;
+}
+
+/* ---------- form -> invoice -> sheet ---------- */
+
+function readForm() {
+	for (const name of TEXT_FIELDS) current[name] = control(name).value;
+	current.items = [...itemList.children].map((row) => {
+		const get = (key: keyof Item) =>
+			row.querySelector<HTMLInputElement>(`[data-item="${key}"]`)?.value ?? "";
+		return { desc: get("desc"), qty: get("qty"), rate: get("rate") };
+	});
+}
+
+function setValidity(input: HTMLInputElement, ok: boolean, message: string) {
+	input.setCustomValidity(ok ? "" : message);
+	input.setAttribute("aria-invalid", String(!ok));
+	return ok ? "" : message;
+}
+
+function validate() {
+	for (const row of itemList.children) {
+		const input = (key: string) =>
+			row.querySelector(`[data-item="${key}"]`) as HTMLInputElement;
+		const qty = input("qty");
+		const rate = input("rate");
+		const error =
+			setValidity(qty, parseQty(qty.value) !== null, msg.badQty) ||
+			setValidity(rate, parseRate(rate.value) !== null, msg.badNumber);
+		// both must run, or a bad rate hides behind a bad quantity
+		setValidity(rate, parseRate(rate.value) !== null, msg.badNumber);
+		(row.querySelector(".error") as HTMLElement).textContent = error;
+	}
+	const tax = control("tax") as HTMLInputElement;
+	$("tax-error").textContent = setValidity(
+		tax,
+		parseTax(tax.value) !== null,
+		msg.badNumber,
+	);
+	(control("due") as HTMLInputElement).min = control("date").value;
+}
+
+function render() {
+	validate();
+	const inv = current;
+	const lang = inv.lang === "zh" ? "zh" : "en";
+	const labels = LABELS[lang];
+	const money = (cents: bigint) => formatMoney(cents, inv.currency);
+	const sums = totals(inv.items, inv.tax);
+	const readable =
+		parseTax(inv.tax) !== null &&
+		inv.items.every((i) => lineAmount(i) !== null);
+	// never show a confident total that leaves out a line we couldn't read
+	const sum = (cents: bigint) => (readable ? money(cents) : "?");
+	const hasTax = (parseTax(inv.tax) ?? 0n) > 0n;
+
+	sheet.lang = lang === "zh" ? "zh-Hans" : "en";
+	sheet.dataset.theme = inv.theme;
+	sheet.dataset.accent = inv.accent;
+
+	for (const el of sheet.querySelectorAll<HTMLElement>("[data-label]"))
+		el.textContent = labels[el.dataset.label as keyof typeof labels];
+
+	const out: Record<string, string> = {
+		...Object.fromEntries(TEXT_FIELDS.map((k) => [k, inv[k].trim()])),
+		date: formatDate(inv.date, lang),
+		due: formatDate(inv.due, lang),
+		subtotal: sum(sums.subtotal),
+		taxLabel: `${labels.tax} (${inv.tax.trim()}%)`,
+		taxAmount: sum(sums.tax),
+		total: sum(sums.total),
+	};
+	for (const el of sheet.querySelectorAll<HTMLElement>("[data-out]"))
+		el.textContent = out[el.dataset.out as string];
+
+	$("sheet-items").replaceChildren(
+		...inv.items
+			.filter((i) => !isBlankItem(i))
+			.map((item) => {
+				const amount = lineAmount(item);
+				const rate = parseRate(item.rate);
+				const row = document.createElement("tr");
+				for (const text of [
+					item.desc.trim(),
+					item.qty.trim(),
+					rate === null ? "?" : money(rate),
+					amount === null ? "?" : money(amount),
+				])
+					row.insertCell().textContent = text;
+				return row;
+			}),
+	);
+
+	for (const name of ["logo", "qr"] as const) {
+		const src = store.loadImage(inv[name]);
+		const img = sheet.querySelector(`[data-img="${name}"]`) as HTMLImageElement;
+		img.hidden = !src;
+		if (src) img.src = src;
+		else img.removeAttribute("src");
+		(
+			form.querySelector(`[data-image="${name}"] button`) as HTMLElement
+		).hidden = !src;
+	}
+
+	const show: Record<string, boolean> = {
+		due: !!inv.due,
+		tax: hasTax,
+		notes: !!inv.notes.trim(),
+		pay: !!(inv.bank || inv.account || inv.holder || inv.qr),
+	};
+	for (const el of sheet.querySelectorAll<HTMLElement>("[data-section]"))
+		el.hidden = !show[el.dataset.section as string];
+}
+
+function setStatus(text: string, isError = false) {
+	const el = $("status");
+	el.textContent = text;
+	el.toggleAttribute("data-error", isError);
+}
+
+function save() {
+	current.updatedAt = Date.now();
+	try {
+		store.saveInvoice(current);
+		setStatus(msg.saved);
+	} catch {
+		setStatus(msg.saveFailed, true);
+	}
+}
+
+function changed() {
+	readForm();
+	render();
+	save();
+}
+
+/* ---------- form events ---------- */
+
+form.addEventListener("submit", (e) => e.preventDefault());
+
+// on document: the theme, colour and language controls sit outside the form element
+document.addEventListener("input", (e) => {
+	const el = e.target as HTMLInputElement;
+	if (el.form !== form || el.type === "file") return;
+	if (el.name === "date" && el.value) {
+		// the date is part of the number, so keep them together until someone types their own
+		const number = control("number");
+		if (isAutoNumber(number.value, current.date))
+			number.value = nextNumber(el.value, numbersInUse(current.id));
+	}
+	changed();
+});
+
+$("add-item").addEventListener("click", () => {
+	const row = itemRow({ desc: "", qty: "1", rate: "" });
+	itemList.append(row);
+	changed();
+	row.querySelector("textarea")?.focus();
+});
+
+itemList.addEventListener("click", (e) => {
+	const button = (e.target as Element).closest("[data-remove]");
+	if (!button) return;
+	button.closest("li")?.remove();
+	if (!itemList.children.length)
+		itemList.append(itemRow({ desc: "", qty: "1", rate: "" }));
+	changed();
+	$("add-item").focus();
+});
+
+/** Shrinks to fit the storage budget and strips photo metadata such as location. */
+async function readImage(file: File) {
+	const bitmap = await createImageBitmap(file);
+	const scale = Math.min(1, 700 / Math.max(bitmap.width, bitmap.height));
+	const canvas = document.createElement("canvas");
+	canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+	canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+	canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+	return file.type === "image/jpeg"
+		? canvas.toDataURL("image/jpeg", 0.9)
+		: canvas.toDataURL("image/png");
+}
+
+for (const field of form.querySelectorAll<HTMLElement>("[data-image]")) {
+	const name = field.dataset.image as "logo" | "qr";
+	const input = field.querySelector("input") as HTMLInputElement;
+	input.addEventListener("change", async () => {
+		const file = input.files?.[0];
+		const target = current;
+		input.value = "";
+		if (!file) return;
+		let data: string;
+		try {
+			data = await readImage(file);
+		} catch {
+			return setStatus(msg.badImage, true);
+		}
+		try {
+			const key = await store.saveImage(data);
+			// another invoice may have been opened while the image was being read
+			if (current !== target) return;
+			current[name] = key;
+			changed();
+		} catch {
+			setStatus(msg.saveFailed, true);
+		}
+	});
+	field.querySelector("button")?.addEventListener("click", () => {
+		current[name] = "";
+		changed();
+		input.focus();
+	});
+}
+
+/* ---------- PDF ---------- */
+
+// the browser suggests the page title as the PDF's file name
+addEventListener("beforeprint", () => {
+	document.title = [current.number, current.toName].filter(Boolean).join(" ");
+});
+addEventListener("afterprint", () => {
+	document.title = pageTitle;
+});
+
+$("save-pdf").addEventListener("click", () => {
+	if (!form.reportValidity()) return;
+	// asks the browser not to evict our storage; it may say no, hence the backup button
+	navigator.storage?.persist?.().catch(() => {});
+	document.title = [current.number, current.toName].filter(Boolean).join(" ");
+	print();
+});
+
+/* ---------- history ---------- */
+
+function renderHistory() {
+	const invoices = store.listInvoices().filter((i) => !isBlank(i));
+	$("history-empty").hidden = invoices.length > 0;
+	$("history-list").replaceChildren(
+		...invoices.map((inv) => {
+			const li = document.createElement("li");
+			li.className = "flex flex-wrap items-center gap-x-4 py-3";
+			const text = document.createElement("div");
+			text.className = "mr-auto min-w-0 wrap-anywhere";
+			const name = document.createElement("p");
+			name.className = "font-medium";
+			name.textContent = inv.toName || msg.noClient;
+			const detail = document.createElement("p");
+			detail.className = "text-sm text-warm tabular-nums";
+			detail.textContent = [
+				inv.number,
+				formatDate(
+					inv.date,
+					document.documentElement.lang.startsWith("zh") ? "zh" : "en",
+				),
+				formatMoney(totals(inv.items, inv.tax).total, inv.currency),
+			].join(" · ");
+			text.append(name, detail);
+			const action = (label: string, run: () => void) => {
+				const b = document.createElement("button");
+				b.type = "button";
+				b.className = "link text-sm";
+				b.textContent = label;
+				b.setAttribute("aria-label", `${label}: ${inv.number}`);
+				b.addEventListener("click", run);
+				return b;
+			};
+			li.append(
+				text,
+				action(msg.open, () => {
+					open(inv);
+					dialog.close();
+				}),
+				action(msg.duplicate, () => {
+					open({
+						...createInvoice(inv),
+						toName: inv.toName,
+						toDetail: inv.toDetail,
+						items: inv.items,
+					});
+					save();
+					dialog.close();
+				}),
+				action(msg.delete, () => {
+					if (!confirm(msg.confirmDelete.replace("{n}", inv.number))) return;
+					// before deleting: the next invoice inherits your details from this one
+					const next =
+						inv.id === current.id ? createInvoice(inv, inv.id) : null;
+					if (next) {
+						open(next);
+						save();
+					}
+					store.deleteInvoice(inv.id);
+					renderHistory();
+					dialog.querySelector("button")?.focus();
+				}),
+			);
+			return li;
+		}),
+	);
+}
+
+$("open-history").addEventListener("click", () => {
+	$("history-status").textContent = "";
+	renderHistory();
+	dialog.showModal();
+});
+
+$("new-invoice").addEventListener("click", () => {
+	if (!isBlank(current)) {
+		open(createInvoice(current));
+		save();
+	}
+	control("toName").focus();
+});
+
+$("backup").addEventListener("click", () => {
+	const link = document.createElement("a");
+	link.href = URL.createObjectURL(
+		new Blob([store.createBackup()], { type: "application/json" }),
+	);
+	link.download = `invoice-backup-${today()}.json`;
+	link.click();
+	setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+});
+
+$<HTMLInputElement>("restore").addEventListener("change", async (e) => {
+	const input = e.target as HTMLInputElement;
+	const file = input.files?.[0];
+	if (!file) return;
+	let result: string;
+	try {
+		const count = await store.restoreBackup(await file.text());
+		result = msg.restored.replace("{n}", String(count));
+	} catch (err) {
+		result =
+			err instanceof DOMException && err.name === "QuotaExceededError"
+				? msg.saveFailed
+				: msg.badBackup;
+	}
+	input.value = "";
+	$("history-status").textContent = result;
+	const latest = store.loadInvoice(current.id);
+	if (latest && latest.updatedAt > current.updatedAt) open(latest);
+	renderHistory();
+});
+
+// the same invoice edited in another tab: show that version instead of overwriting it
+window.addEventListener("storage", (e) => {
+	if (e.key !== store.invoiceKey(current.id) || !e.newValue) return;
+	const latest = store.loadInvoice(current.id);
+	if (latest) open(latest);
+});
+
+/* ---------- start ---------- */
+
+function lastOpened() {
+	try {
+		return sessionStorage.getItem("current") ?? "";
+	} catch {
+		return "";
+	}
+}
+
+open(
+	store.loadInvoice(lastOpened()) ?? store.listInvoices()[0] ?? createInvoice(),
+);

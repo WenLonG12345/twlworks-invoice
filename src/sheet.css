@@ -1,0 +1,359 @@
+/*
+ * The invoice itself. One markup, three themes; every size is in em, so the
+ * on-screen preview is the printed A4 page scaled to whatever width it gets.
+ * 1em = 3.5mm on paper = 1/60 of the page width.
+ */
+[data-accent="ink"] {
+	--accent: #1c1a18;
+}
+[data-accent="amber"] {
+	--accent: #9a4f14;
+}
+[data-accent="blue"] {
+	--accent: #1f4b99;
+}
+[data-accent="green"] {
+	--accent: #1c6446;
+}
+[data-accent="plum"] {
+	--accent: #7a2a58;
+}
+
+.desk {
+	container-type: inline-size;
+	max-width: 210mm;
+	margin-inline: auto;
+}
+.sheet {
+	--rule: #d9d5ce;
+	--soft: #66605a;
+	--pad: 4.6em;
+	box-sizing: border-box;
+	min-height: 84.857em; /* 297 / 3.5 */
+	padding: var(--pad);
+	background: white;
+	color: #1c1a18;
+	box-shadow:
+		0 1px 2px rgb(28 26 24 / 0.12),
+		0 12px 32px rgb(28 26 24 / 0.1);
+	font-size: calc(100cqw / 60);
+	line-height: 1.45;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+	print-color-adjust: exact;
+	-webkit-print-color-adjust: exact;
+
+	& [hidden] {
+		display: none !important;
+	}
+	& [data-placeholder]:empty::before {
+		content: attr(data-placeholder);
+		color: #a09a92;
+	}
+	& .s-lines {
+		white-space: pre-line;
+	}
+	& .s-name {
+		font-weight: 700;
+	}
+	& .s-label {
+		color: var(--soft);
+	}
+	& .s-from {
+		display: flex;
+		align-items: center;
+		gap: 1.4em;
+	}
+	& [data-img="logo"] {
+		max-width: 14em;
+		max-height: 5.5em;
+		object-fit: contain;
+	}
+	& .s-strip {
+		display: flex;
+		gap: 2.2em;
+		margin-top: 3em;
+
+		& > * {
+			flex: none;
+			max-width: 18em;
+		}
+		& > .s-to {
+			flex: 1;
+			max-width: none;
+		}
+	}
+	& table {
+		width: 100%;
+		margin-top: 3em;
+		border-collapse: collapse;
+	}
+	& th,
+	& td {
+		padding: 0.8em 0 0.8em 1.4em;
+		text-align: right;
+		vertical-align: top;
+		white-space: nowrap;
+	}
+	& :is(th, td):first-child {
+		width: 100%;
+		padding-left: 0;
+		text-align: left;
+		white-space: pre-line;
+	}
+	& tr,
+	& .s-sums,
+	& .s-pay {
+		break-inside: avoid;
+	}
+	& .s-sums {
+		width: 26em;
+		max-width: 100%;
+		margin: 1em 0 0 auto;
+
+		& > div {
+			display: flex;
+			justify-content: space-between;
+			gap: 1.5em;
+			padding: 0.5em 0;
+		}
+	}
+	& .s-grand {
+		font-size: 1.2em;
+		font-weight: 700;
+	}
+	& .s-foot {
+		display: flex;
+		gap: 3em;
+		margin-top: 4em;
+
+		& > * {
+			flex: 1;
+		}
+	}
+	& .s-pay {
+		display: flex;
+		gap: 1.4em;
+	}
+	& [data-img="qr"] {
+		object-position: top left;
+		width: 9em;
+		height: 9em;
+		object-fit: contain;
+	}
+	& .s-account {
+		font-size: 1.2em;
+		font-weight: 700;
+	}
+}
+
+/* Clean: the word and the number are the letterhead */
+.sheet[data-theme="clean"] {
+	& .s-title {
+		display: flex;
+		align-items: baseline;
+		gap: 0.35em;
+		margin-top: 1.4em;
+		font-size: 2.9em;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+	}
+	& .s-number {
+		color: var(--accent);
+	}
+	& .s-strip {
+		margin-top: 2.4em;
+	}
+	& thead tr {
+		border-bottom: 0.15em solid var(--accent);
+	}
+	& th {
+		font-weight: 600;
+	}
+	& tbody tr {
+		border-bottom: 0.08em solid var(--rule);
+	}
+	& .s-total {
+		font-weight: 700;
+	}
+}
+
+/* Bold: a full-bleed block of colour, and a total you can read across a desk */
+.sheet[data-theme="bold"] {
+	& .s-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 3em;
+		margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+		padding: var(--pad) var(--pad) 3em;
+		background: var(--accent);
+		color: white;
+	}
+	& .s-top [data-placeholder]:empty::before {
+		color: rgb(255 255 255 / 0.75);
+	}
+	& [data-img="logo"] {
+		padding: 0.6em;
+		border-radius: 0.5em;
+		background: white;
+	}
+	& .s-title {
+		text-align: right;
+		flex: none;
+		max-width: 24em;
+	}
+	& .s-word {
+		font-size: 3.8em;
+		font-weight: 800;
+		letter-spacing: -0.04em;
+		line-height: 1;
+	}
+	& .s-number {
+		margin-top: 0.4em;
+		font-size: 1.2em;
+	}
+	& .s-strip {
+		flex-wrap: wrap;
+	}
+	& .s-due {
+		order: -1;
+		flex: 0 0 100%;
+		max-width: none;
+	}
+	& .s-total {
+		color: var(--accent);
+		font-size: 3.4em;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+		line-height: 1.15;
+	}
+	& th {
+		font-weight: 700;
+		color: var(--accent);
+	}
+	& tbody tr:nth-child(odd) td {
+		background: #f4f2ee;
+	}
+	& :is(th, td):first-child {
+		padding-left: 1em;
+	}
+	& :is(th, td):last-child {
+		padding-right: 1em;
+	}
+	& .s-sums {
+		padding-right: 1em;
+	}
+	& .s-grand {
+		border-top: 0.2em solid var(--accent);
+	}
+}
+
+/* Classic: the printed bill book from the stationery shop, ruled boxes and a red number */
+.sheet[data-theme="classic"] {
+	--rule: var(--accent);
+	--soft: var(--accent);
+	font-family:
+		"Times New Roman", Times, "Songti SC", SimSun, "Noto Serif SC", serif;
+	font-size: calc(100cqw / 56);
+	min-height: 79.2em;
+	--pad: 4.2em;
+
+	& .s-top,
+	& th {
+		color: var(--accent);
+	}
+	& .s-from {
+		flex-direction: column;
+		text-align: center;
+		padding-bottom: 1.2em;
+		border-bottom: 0.3em double var(--accent);
+	}
+	& .s-from .s-name {
+		font-size: 2em;
+		line-height: 1.2;
+	}
+	& .s-title {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-top: 1.4em;
+	}
+	& .s-word {
+		font-size: 1.7em;
+		font-weight: 700;
+	}
+	& .s-number {
+		color: #b3261e;
+		font-size: 1.6em;
+	}
+	& .s-number::before {
+		content: "No. ";
+		color: var(--accent);
+		font-size: 0.75em;
+	}
+	& .s-strip {
+		margin-top: 1.4em;
+	}
+	& .s-due {
+		display: none;
+	}
+	& table {
+		margin-top: 1.8em;
+		border: 0.12em solid var(--accent);
+	}
+	& th,
+	& td {
+		padding: 0.6em 0.8em;
+		border-left: 0.08em solid var(--accent);
+	}
+	& th {
+		border-bottom: 0.12em solid var(--accent);
+		text-align: center;
+	}
+	& tbody tr {
+		border-bottom: 0.06em dotted var(--accent);
+	}
+	& .s-sums {
+		margin-top: 0;
+		border: 0.12em solid var(--accent);
+		border-top: 0;
+
+		& > div {
+			padding: 0.5em 0.8em;
+		}
+		& > div + div {
+			border-top: 0.06em solid var(--accent);
+		}
+	}
+}
+
+@media print {
+	/* no page margin, so browsers have no room for their own header and footer */
+	@page {
+		size: A4;
+		margin: 0;
+	}
+	.desk {
+		container-type: normal;
+		max-width: none;
+	}
+	.sheet,
+	.sheet[data-theme="classic"] {
+		min-height: 0;
+		box-shadow: none;
+		/* repeats the padding on every page of a long invoice */
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+	.sheet {
+		font-size: 3.5mm;
+	}
+	.sheet[data-theme="classic"] {
+		font-size: 3.75mm;
+	}
+	.sheet [data-placeholder]:empty::before {
+		content: none;
+	}
+}

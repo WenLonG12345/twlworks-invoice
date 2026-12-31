@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+/* twlworks brand kit, same values as twlworks-web */
+@theme {
+	--font-sans:
+		"Hanken Grotesk Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+		system-ui, sans-serif;
+	--color-cream: hsl(40 43% 97%);
+	--color-sand: hsl(40 32% 93%);
+	--color-ink: hsl(30 8% 10%);
+	--color-warm: hsl(27 7% 38%);
+	--color-line: hsl(35 15% 82%);
+	--color-amber: hsl(27 63% 47%);
+	--color-danger: hsl(4 70% 40%);
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+		accent-color: var(--color-amber);
+	}
+	:focus-visible,
+	.has-focus-visible\:outline-2:has(:focus-visible) {
+		outline: 2px solid var(--color-amber);
+		outline-offset: 2px;
+	}
+	button,
+	select {
+		cursor: pointer;
+	}
+}
+
+@layer components {
+	.group {
+		display: grid;
+		gap: --spacing(3);
+		min-width: 0;
+	}
+	.group > legend {
+		margin-bottom: --spacing(3);
+		font-size: var(--text-lg);
+		font-weight: 700;
+	}
+	.field {
+		display: grid;
+		align-content: end;
+		gap: --spacing(1);
+		min-width: 0;
+		font-size: var(--text-sm);
+		font-weight: 500;
+	}
+	.field :is(input, select, textarea) {
+		width: 100%;
+		min-width: 0;
+		min-height: --spacing(11);
+		padding: --spacing(2) --spacing(3);
+		border: 1px solid hsl(35 9% 55%);
+		border-radius: var(--radius-md);
+		background: white;
+		/* 16px keeps iOS from zooming in on focus */
+		font-size: 1rem;
+		font-weight: 400;
+	}
+	.field textarea {
+		field-sizing: content;
+		max-height: 12lh;
+	}
+	.field :user-invalid,
+	.field [aria-invalid="true"] {
+		border-color: var(--color-danger);
+		box-shadow: 0 0 0 1px var(--color-danger);
+	}
+	.error {
+		font-size: var(--text-sm);
+		font-weight: 500;
+		color: var(--color-danger);
+	}
+	.error:empty {
+		display: none;
+	}
+	.btn,
+	.btn-primary {
+		display: inline-flex;
+		align-items: center;
+		min-height: --spacing(11);
+		padding-inline: --spacing(4);
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-lg);
+		background: white;
+		font-weight: 500;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.btn:hover {
+		background: var(--color-sand);
+	}
+	.btn:has(:focus-visible) {
+		outline: 2px solid var(--color-amber);
+		outline-offset: 2px;
+	}
+	.btn-primary {
+		border-color: var(--color-ink);
+		background: var(--color-ink);
+		color: var(--color-cream);
+		font-weight: 700;
+	}
+	.btn-primary:hover {
+		background: hsl(30 8% 22%);
+	}
+	.link {
+		min-height: --spacing(11);
+		display: inline-flex;
+		align-items: center;
+		text-decoration: underline;
+		text-decoration-color: var(--color-line);
+		text-underline-offset: 4px;
+	}
+	.link:hover {
+		text-decoration-color: currentColor;
+	}
+	.link[hidden] {
+		display: none;
+	}
+	.image-field {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: --spacing(3);
+		font-size: var(--text-sm);
+	}
+	.swatch {
+		width: --spacing(9);
+		height: --spacing(9);
+		border: 3px solid var(--color-cream);
+		border-radius: 50%;
+		background: var(--accent);
+		cursor: pointer;
+	}
+	.swatch:has(:checked) {
+		box-shadow: 0 0 0 2px var(--color-ink);
+	}
+	.swatch:has(:focus-visible) {
+		outline: 2px solid var(--color-amber);
+		outline-offset: 4px;
+	}
+}
