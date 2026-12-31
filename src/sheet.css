@@ -26,8 +26,21 @@
 	margin-inline: auto;
 }
 .sheet {
-	--rule: var(--color-line);
-	--soft: var(--color-warm);
+	/* the chosen colour reaches everything below; themes change these, and both
+	   the page and the editing layer read them */
+	--tint: color-mix(in oklab, var(--accent) 9%, var(--color-paper));
+	--rule: color-mix(in oklab, var(--accent) 28%, var(--color-paper));
+	--color-box: color-mix(in oklab, var(--accent) 34%, var(--color-paper));
+	--soft: var(--accent);
+	--word: var(--accent);
+	--word-size: 3.25rem;
+	--bar: var(--accent);
+	--bar-ink: var(--color-paper);
+	--bar-top: 0 solid;
+	--bar-bottom: 0 solid;
+	--bar-radius: var(--radius-md);
+	--due: var(--tint);
+	--due-ink: var(--accent);
 	--pad: 4.6em;
 	box-sizing: border-box;
 	min-height: 84.857em; /* 297 / 3.5 */
@@ -47,6 +60,19 @@
 	}
 	& .s-name {
 		font-weight: 700;
+	}
+	& .s-word {
+		color: var(--word);
+	}
+	/* on the row: a background per cell leaves hairline gaps in the PDF */
+	& thead tr {
+		border-top: var(--bar-top);
+		border-bottom: var(--bar-bottom);
+		background: var(--bar);
+	}
+	& th {
+		color: var(--bar-ink);
+		font-weight: 600;
 	}
 	& .s-label {
 		color: var(--soft);
@@ -118,6 +144,12 @@
 		font-size: 1.2em;
 		font-weight: 700;
 	}
+	& .s-balance {
+		background: var(--due);
+		color: var(--due-ink);
+		font-size: 1.2em;
+		font-weight: 700;
+	}
 	& .s-foot {
 		display: flex;
 		gap: 3em;
@@ -143,8 +175,8 @@
 	}
 }
 
-/* Clean: details on the right, a solid bar over the items */
-.sheet[data-theme="clean"] {
+/* Clean, and the base for every theme but Bold and Classic: details on the right */
+.sheet:not([data-theme="bold"], [data-theme="classic"]) {
 	& .s-top {
 		display: flex;
 		justify-content: space-between;
@@ -186,20 +218,13 @@
 	& .s-due {
 		margin-top: 0.4em;
 		border-radius: 0.4em;
-		background: var(--color-paper-2);
+		background: var(--due);
+		color: var(--due-ink);
 		font-weight: 700;
 
 		& .s-label {
 			color: inherit;
 		}
-	}
-	/* on the row: a background per cell leaves hairline gaps in the PDF */
-	& thead tr {
-		background: var(--accent);
-	}
-	& th {
-		color: var(--color-paper);
-		font-weight: 600;
 	}
 	& :is(th, td):first-child {
 		padding-left: 1em;
@@ -213,6 +238,11 @@
 	& .s-sums {
 		padding-right: 1em;
 	}
+	& .s-balance {
+		margin-inline: -0.833em;
+		border-radius: 0.3em;
+		padding-inline: 0.833em;
+	}
 	& .s-grand {
 		border-top: 0.08em solid var(--rule);
 	}
@@ -220,6 +250,8 @@
 
 /* Bold: a full-bleed block of colour, and a total you can read across a desk */
 .sheet[data-theme="bold"] {
+	--word: var(--color-paper);
+
 	& .s-top {
 		display: flex;
 		justify-content: space-between;
@@ -265,12 +297,8 @@
 		letter-spacing: -0.03em;
 		line-height: 1.15;
 	}
-	& th {
-		font-weight: 700;
-		color: var(--accent);
-	}
 	& tbody tr:nth-child(odd) td {
-		background: var(--color-paper-2);
+		background: var(--tint);
 	}
 	& :is(th, td):first-child {
 		padding-left: 1em;
@@ -281,6 +309,11 @@
 	& .s-sums {
 		padding-right: 1em;
 	}
+	& .s-balance {
+		margin-inline: -0.833em;
+		border-radius: 0.3em;
+		padding-inline: 0.833em;
+	}
 	& .s-grand {
 		border-top: 0.2em solid var(--accent);
 	}
@@ -289,14 +322,17 @@
 /* Classic: the printed bill book from the stationery shop, ruled boxes and a red number */
 .sheet[data-theme="classic"] {
 	--rule: var(--accent);
-	--soft: var(--accent);
+	--bar: transparent;
+	--bar-ink: var(--accent);
+	--bar-top: 0.12em solid var(--accent);
+	--bar-bottom: 0.12em solid var(--accent);
+	--bar-radius: 0;
 	font-family: var(--font-ledger);
 	font-size: calc(100cqw / 56);
 	min-height: 79.2em;
 	--pad: 4.2em;
 
-	& .s-top,
-	& th {
+	& .s-top {
 		color: var(--accent);
 	}
 	& .s-from {
@@ -364,6 +400,126 @@
 		& > div + div {
 			border-top: 0.06em solid var(--accent);
 		}
+	}
+}
+
+/* Edge: a stripe of colour down the whole page */
+.sheet[data-theme="edge"] {
+	--edge: 1.7em;
+	--bar: transparent;
+	--bar-ink: var(--accent);
+	--bar-bottom: 0.18em solid var(--accent);
+	--bar-radius: 0;
+	padding-left: calc(var(--pad) + var(--edge));
+	background:
+		linear-gradient(var(--accent) 0 0) left / var(--edge) 100% no-repeat
+		var(--color-paper);
+}
+
+/* Soft: rounded, tinted cards */
+.sheet[data-theme="soft"] {
+	--radius-md: 0.85rem;
+	--tint: color-mix(in oklab, var(--accent) 12%, var(--color-paper));
+	--bar: var(--tint);
+	--bar-ink: var(--accent);
+
+	& :is(.s-top, .s-foot > *) {
+		border-radius: 1.2em;
+		background: var(--tint);
+		padding: 1.8em;
+	}
+	& .s-foot {
+		gap: 1em;
+	}
+	& .s-strip {
+		padding-left: 1.8em;
+	}
+	& .s-due {
+		border-radius: 0.8em;
+	}
+	& .s-balance {
+		border-radius: 0.6em;
+	}
+}
+
+/* Mono: typed, with dashed rules like a till receipt */
+.sheet[data-theme="mono"] {
+	--word-size: 2.5rem;
+	--bar: transparent;
+	--bar-ink: var(--accent);
+	--bar-top: 0.1em dashed var(--accent);
+	--bar-bottom: 0.1em dashed var(--accent);
+	--bar-radius: 0;
+	font-family: var(--font-mono);
+
+	& .s-word {
+		font-size: 2.6em;
+		text-transform: uppercase;
+	}
+	& .f-out,
+	& .s-total,
+	& dd {
+		font-size: 0.95em;
+	}
+	& tbody tr {
+		border-bottom: 0.08em dashed var(--rule);
+	}
+	& .s-grand {
+		border-top: 0.1em dashed var(--accent);
+	}
+}
+
+/* Elegant: a light serif title and hairlines, no filled areas */
+.sheet[data-theme="elegant"] {
+	--word-size: 3.5rem;
+	--bar: transparent;
+	--bar-ink: var(--accent);
+	--bar-top: 0.07em solid var(--accent);
+	--bar-bottom: 0.07em solid var(--accent);
+	--bar-radius: 0;
+	--due: transparent;
+
+	& .s-word {
+		font-family: var(--font-display);
+		font-size: 4.2em;
+		font-weight: 400;
+	}
+	& .s-from .s-name {
+		font-family: var(--font-display);
+		font-size: 1.5em;
+		font-weight: 400;
+	}
+	& :is(.s-due, .s-balance) {
+		border-block: 0.07em solid var(--accent);
+		border-radius: 0;
+	}
+}
+
+/* Poster: one huge word, one thick line, the total in solid colour */
+.sheet[data-theme="poster"] {
+	--word-size: 4.5rem;
+	--bar: transparent;
+	--bar-ink: var(--accent);
+	--bar-bottom: 0.3em solid var(--accent);
+	--bar-radius: 0;
+	--due: var(--accent);
+	--due-ink: var(--color-paper);
+
+	& .s-top {
+		border-bottom: 0.7em solid var(--accent);
+		padding-bottom: 1.8em;
+	}
+	& .s-word {
+		font-size: 6.4em;
+		font-weight: 800;
+		letter-spacing: -0.05em;
+		line-height: 0.85;
+	}
+	& .s-number {
+		margin-top: 0.9em;
+	}
+	& :is(.s-due, .s-balance) {
+		border-radius: 0;
 	}
 }
 
@@ -515,9 +671,9 @@
 			text-align: start;
 		}
 		& .s-label {
-			color: var(--color-ink-2);
+			color: var(--soft);
 			font-size: 1rem;
-			font-weight: 500;
+			font-weight: 600;
 		}
 
 		/* logo and QR */
@@ -538,10 +694,10 @@
 				place-content: center;
 				height: var(--head);
 				padding: 0.5rem;
-				border: 1px solid var(--color-line);
+				border: 1px dashed var(--color-box);
 				border-radius: var(--radius-md);
-				background: var(--color-paper-2);
-				color: var(--color-warm);
+				background: var(--tint);
+				color: var(--accent);
 				font-family: var(--font-sans);
 				font-weight: 500;
 				text-align: center;
@@ -597,8 +753,9 @@
 			text-align: end;
 		}
 		& .s-word {
-			font-size: 3.25rem;
+			font-size: var(--word-size);
 			line-height: 1.1;
+			white-space: nowrap;
 		}
 		& .s-number {
 			display: block;
@@ -651,13 +808,13 @@
 			min-height: 2.75rem;
 			margin: 0.4rem 0 0 -0.75rem;
 			padding-inline: 0.75rem;
-			border-radius: var(--radius-md);
-			background: var(--color-paper-2);
+			border-radius: var(--bar-radius);
+			background: var(--due);
 			text-align: end;
 
 			& .s-label,
 			& .s-total {
-				color: var(--color-ink);
+				color: var(--due-ink);
 				font-size: 1rem;
 				font-weight: 700;
 				letter-spacing: normal;
@@ -674,21 +831,22 @@
 			padding: 0.4rem 0 0 0.4rem;
 		}
 		& thead tr {
+			border: 0;
 			background: none;
 		}
 		& th {
 			padding: 0.7rem 0.75rem;
-			background: var(--accent);
-			color: var(--color-paper);
-			font-weight: 600;
+			border-top: var(--bar-top);
+			border-bottom: var(--bar-bottom);
+			background: var(--bar);
 			text-align: end;
 		}
 		& th:first-child {
-			border-radius: var(--radius-md) 0 0 var(--radius-md);
+			border-radius: var(--bar-radius) 0 0 var(--bar-radius);
 			text-align: start;
 		}
 		& th:last-child {
-			border-radius: 0 var(--radius-md) var(--radius-md) 0;
+			border-radius: 0 var(--bar-radius) var(--bar-radius) 0;
 		}
 		& tbody tr td {
 			background: none;
@@ -747,7 +905,8 @@
 
 			& .btn {
 				border-color: transparent;
-				background: var(--color-sand);
+				background: var(--tint);
+				color: var(--accent);
 				font-size: 1rem;
 				font-weight: 500;
 			}
@@ -829,9 +988,21 @@
 			}
 			& > .s-grand {
 				margin-top: 0.75rem;
-				border-top: 2px solid var(--color-line);
+				border-top: 2px solid var(--rule);
 				padding-top: 0.75rem;
 			}
+			& > .s-balance {
+				margin: 0.75rem -0.75rem 0;
+				border-radius: var(--bar-radius);
+				padding-inline: 0.75rem;
+				font-size: 1.2rem;
+			}
+		}
+		& dd .f {
+			width: 9rem;
+			/* its digits line up with the amounts above and below */
+			margin-right: -0.75rem;
+			text-align: end;
 		}
 		& dt:has(.f) {
 			display: flex;
@@ -846,20 +1017,55 @@
 			display: none;
 		}
 	}
+	/* what each theme adds behind the boxes */
 	.sheet[data-editing][data-theme="bold"] {
 		background:
 			linear-gradient(var(--accent) 0 0) top / 100%
 			calc(var(--pad) + var(--head) + 1.25rem) no-repeat var(--color-paper);
-
-		& .s-word {
-			color: var(--color-paper);
-		}
 	}
-	.sheet[data-editing][data-theme="bold"][data-theme] :is(.s-sender, .s-meta) {
+	.sheet[data-editing][data-theme="poster"] {
+		background:
+			linear-gradient(var(--accent) 0 0) center
+			calc(var(--pad) + var(--head) + 1rem) / calc(100% - 2 * var(--pad)) 0.6rem
+			no-repeat var(--color-paper);
+	}
+	.sheet[data-editing][data-theme="classic"] {
+		background:
+			linear-gradient(
+				var(--accent) 0 2px,
+				transparent 2px 4px,
+				var(--accent) 4px 6px
+			)
+			center calc(var(--pad) + var(--head) + 1rem) / calc(100% - 2 * var(--pad))
+			6px no-repeat var(--color-paper);
+	}
+	.sheet[data-editing]:is(
+			[data-theme="bold"],
+			[data-theme="poster"],
+			[data-theme="classic"]
+		)[data-theme]
+		:is(.s-sender, .s-meta) {
 		margin-top: 3rem;
 	}
-	.sheet[data-editing][data-theme="classic"] .s-word {
-		color: var(--accent);
+	.sheet[data-editing][data-theme="edge"] {
+		--edge: 0.9rem;
+	}
+	.sheet[data-editing][data-theme="soft"] {
+		background: color-mix(in oklab, var(--accent) 5%, var(--color-paper));
+
+		& :is(.s-foot > *) {
+			background: none;
+			padding: 0;
+		}
+	}
+	.sheet[data-editing][data-theme="elegant"][data-theme] .s-sums > .s-balance {
+		border-block: 1px solid var(--accent);
+	}
+	.sheet[data-editing][data-theme] :is(dd, .s-total, .f-out) {
+		font-size: inherit;
+	}
+	.sheet[data-editing] :is(dd, .s-total) {
+		white-space: nowrap;
 	}
 }
 
@@ -869,6 +1075,7 @@
 		.sheet[data-editing][data-theme][data-theme] {
 			--pad: 1.25rem;
 			--head: 6rem;
+			--word-size: 2.25rem;
 			grid-template:
 				"logo title" var(--head)
 				"from from" auto
@@ -878,9 +1085,6 @@
 
 			& [data-image="logo"] > label > span {
 				width: 6.5rem;
-			}
-			& .s-word {
-				font-size: 2.25rem;
 			}
 			& .s-number {
 				margin-top: 0.6rem;
@@ -915,7 +1119,7 @@
 				grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
 				gap: 0.6rem;
 				border-radius: var(--radius-md);
-				background: var(--color-paper-2);
+				background: var(--tint);
 				padding: 0.75rem;
 			}
 			& td {
@@ -961,6 +1165,18 @@
 			}
 			& .s-sums {
 				padding: 0;
+
+				& > div {
+					gap: 0.5rem;
+				}
+				& > .s-balance {
+					margin-inline: 0;
+					font-size: 1rem;
+				}
+			}
+			& dd .f {
+				width: 8rem;
+				margin-right: 0;
 			}
 			& .s-pay {
 				grid-template-columns: minmax(0, 1fr);
@@ -972,6 +1188,17 @@
 					width: 9.05rem;
 				}
 			}
+		}
+	}
+}
+
+@media screen {
+	@container (width < 720px) {
+		.sheet[data-editing][data-theme="mono"][data-theme][data-theme] {
+			--word-size: 1.7rem;
+		}
+		.sheet[data-editing][data-theme="edge"][data-theme][data-theme] {
+			--edge: 0.5rem;
 		}
 	}
 }
@@ -1000,6 +1227,18 @@
 	}
 	.sheet[data-theme="classic"][data-theme] {
 		font-size: 3.75mm;
+	}
+	/* a fixed box repeats on every page, so the stripe reaches the foot of the last one */
+	.sheet[data-theme="edge"][data-theme] {
+		background: none;
+
+		&::before {
+			content: "";
+			position: fixed;
+			inset: 0 auto 0 0;
+			width: var(--edge);
+			background: var(--accent);
+		}
 	}
 	.rail {
 		display: none !important;

@@ -10,6 +10,7 @@ import {
 	lineAmount,
 	nextNumber,
 	normalize,
+	parsePaid,
 	parseQty,
 	parseRate,
 	parseTax,
@@ -28,6 +29,8 @@ const LABELS = {
 		date: "Date",
 		due: "Due date",
 		totalDue: "Total due",
+		paid: "Amount paid",
+		balanceDue: "Balance due",
 		item: "Item",
 		qty: "Quantity",
 		rate: "Rate",
@@ -44,6 +47,8 @@ const LABELS = {
 		date: "日期",
 		due: "付款期限",
 		totalDue: "应付总额",
+		paid: "已付金额",
+		balanceDue: "未付余额",
 		item: "项目",
 		qty: "数量",
 		rate: "单价",
@@ -91,6 +96,7 @@ function createInvoice(from?: Invoice, replacing = ""): Invoice {
 		id: crypto.randomUUID(),
 		date,
 		due: "",
+		paid: "",
 		number: nextNumber(date, numbersInUse(replacing)),
 		toName: "",
 		toDetail: "",
@@ -156,6 +162,8 @@ function validate() {
 	});
 	const tax = control("tax") as HTMLInputElement;
 	check(tax, parseTax(tax.value) !== null, msg.badNumber);
+	const paid = control("paid") as HTMLInputElement;
+	check(paid, parsePaid(paid.value) !== null, msg.badNumber);
 	(control("due") as HTMLInputElement).min = control("date").value;
 	return problems[0] ?? "";
 }
@@ -169,14 +177,20 @@ function show(el: HTMLElement, text: string) {
 function render() {
 	const inv = current;
 	const lang = inv.lang === "zh" ? "zh" : "en";
+	const paid = parsePaid(inv.paid);
+	const hasPaid = paid !== 0n;
+	const words = LABELS[lang];
 	const labels = {
-		...LABELS[lang],
+		...words,
+		// once something is paid, the headline figure is what is left
+		totalDue: hasPaid ? words.balanceDue : words.totalDue,
 		currency: currencySymbol(inv.currency),
 	};
 	const money = (cents: bigint) => formatMoney(cents, inv.currency);
-	const sums = totals(inv.items, inv.tax);
+	const sums = totals(inv.items, inv.tax, inv.paid);
 	const readable =
 		parseTax(inv.tax) !== null &&
+		paid !== null &&
 		inv.items.every((i) => lineAmount(i) !== null);
 	// never show a confident total that leaves out a line we couldn't read
 	const sum = (cents: bigint) => (readable ? money(cents) : "?");
@@ -196,6 +210,8 @@ function render() {
 		subtotal: sum(sums.subtotal),
 		taxAmount: sum(sums.tax),
 		total: sum(sums.total),
+		paid: paid === null ? inv.paid : money(paid),
+		balance: sum(sums.balance),
 	};
 	for (const el of sheet.querySelectorAll<HTMLElement>("[data-out]"))
 		show(el, out[el.dataset.out as string]);
@@ -230,6 +246,7 @@ function render() {
 		due: !!inv.due,
 		subtotal: hasTax,
 		tax: hasTax,
+		paid: hasPaid,
 		notes: !!inv.notes.trim(),
 		pay: !!(inv.bank || inv.account || inv.holder || inv.qr),
 	};

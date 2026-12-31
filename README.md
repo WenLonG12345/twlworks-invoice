@@ -32,4 +32,4 @@ bun run format:fix  # before committing
 
 ## Adding a theme
 
-Add its name to `THEMES` in `invoice.ts`, a label in both message files, and a `.sheet[data-theme="..."]` block in `sheet.css`. Use `em` for every size so screen and paper match. `data-editing` on the sheet switches on the boxes, which stack when the sheet is narrower than 720px. The preview and PDF are always the A4 page.
+Add its name to `THEMES` in `invoice.ts`, a label in both message files, and a `.sheet[data-theme="..."]` block in `sheet.css`. Most themes only change the variables listed at the top of `.sheet`, which the page and the editing boxes both read; add a `.thumb` in `styles.css` for the picker. Use `em` for every size so screen and paper match. `data-editing` on the sheet switches on the boxes, which stack when the sheet is narrower than 720px. The preview and PDF are always the A4 page.

@@ -29,6 +29,7 @@
 	"addItem": "Add item",
 	"itemHint": "For a discount, add an item with a minus rate.",
 	"tax": "Tax %",
+	"paid": "Amount paid",
 	"bank": "Bank",
 	"account": "Account number",
 	"holder": "Account holder",
@@ -39,7 +40,12 @@
 	"themes": {
 		"clean": "Clean",
 		"bold": "Bold",
-		"classic": "Classic"
+		"classic": "Classic",
+		"edge": "Edge",
+		"soft": "Soft",
+		"mono": "Mono",
+		"elegant": "Elegant",
+		"poster": "Poster"
 	},
 	"accent": "Colour",
 	"accents": {

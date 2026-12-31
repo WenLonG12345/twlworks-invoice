@@ -6,6 +6,13 @@
 	--font-ledger:
 		"Times New Roman", Times, "Songti SC", SimSun, "Noto Serif SC", serif;
 
+	--font-mono:
+		ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei",
+		"Noto Sans SC", monospace;
+	--font-display:
+		"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+		"Songti SC", SimSun, "Noto Serif SC", serif;
+
 	--color-paper: oklch(100% 0 0);
 	--color-paper-2: oklch(97.5% 0.005 85);
 	--color-cream: oklch(98.4% 0.007 85);

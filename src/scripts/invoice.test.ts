@@ -25,10 +25,11 @@ test("parses what people type, rejects what is ambiguous", () => {
 });
 
 test("totals are exact and round half away from zero", () => {
-	expect(totals([line("60", "80")], "0")).toEqual({
+	expect(totals([line("60", "80")], "0", "1,000")).toEqual({
 		subtotal: 480000n,
 		tax: 0n,
 		total: 480000n,
+		balance: 380000n,
 	});
 	// 1.005 * 100 is 100.49999 in floating point
 	expect(lineAmount(line("1.005", "1"))).toBe(101n);

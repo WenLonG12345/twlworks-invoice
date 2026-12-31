@@ -11,6 +11,7 @@ export const TEXT_FIELDS = [
 	"toDetail",
 	"currency",
 	"tax",
+	"paid",
 	"bank",
 	"account",
 	"holder",
@@ -48,7 +49,16 @@ export const CURRENCIES = [
 	"HKD",
 	"THB",
 ];
-export const THEMES = ["clean", "bold", "classic"];
+export const THEMES = [
+	"clean",
+	"bold",
+	"classic",
+	"edge",
+	"soft",
+	"mono",
+	"elegant",
+	"poster",
+];
 export const ACCENTS = ["ink", "amber", "blue", "green", "plum"];
 export const LANGS = ["en", "zh"];
 
@@ -78,6 +88,7 @@ function divRound(n: bigint, d: bigint) {
 export const parseQty = (s: string) => parseDecimal(s, 3);
 export const parseRate = (s: string) => parseDecimal(s, 2, true);
 export const parseTax = (s: string) => parseDecimal(s, 2);
+export const parsePaid = (s: string) => parseDecimal(s, 2);
 
 /** Amount of one line in cents, or null when qty or rate can't be read. */
 export function lineAmount({ qty, rate }: Item): bigint | null {
@@ -86,10 +97,11 @@ export function lineAmount({ qty, rate }: Item): bigint | null {
 	return q === null || r === null ? null : divRound(q * r, 1000n);
 }
 
-export function totals(items: Item[], taxRate: string) {
+export function totals(items: Item[], taxRate: string, paid = "") {
 	const subtotal = items.reduce((sum, i) => sum + (lineAmount(i) ?? 0n), 0n);
 	const tax = divRound(subtotal * (parseTax(taxRate) ?? 0n), 10000n);
-	return { subtotal, tax, total: subtotal + tax };
+	const total = subtotal + tax;
+	return { subtotal, tax, total, balance: total - (parsePaid(paid) ?? 0n) };
 }
 
 export const currencySymbol = (currency: string) =>

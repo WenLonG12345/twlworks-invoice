@@ -35,7 +35,7 @@ const { t } = Astro.props;
 			<div class="s-meta">
 			<div><p class="s-label" data-label="date"></p><Field kind="date" name="date" bare label={t.date} required /></div>
 			<div data-section="due"><p class="s-label" data-label="due"></p><Field kind="date" name="due" bare label={t.due} /></div>
-			<div class="s-due"><p class="s-label" data-label="totalDue"></p><p class="s-total" data-out="total"></p></div>
+			<div class="s-due"><p class="s-label" data-label="totalDue"></p><p class="s-total" data-out="balance"></p></div>
 			</div>
 		</div>
 
@@ -56,6 +56,11 @@ const { t } = Astro.props;
 				<dd data-out="taxAmount"></dd>
 			</div>
 			<div class="s-grand"><dt data-label="total"></dt><dd data-out="total"></dd></div>
+			<div data-section="paid">
+				<dt data-label="paid"></dt>
+				<dd><Field name="paid" bare label={t.paid} placeholder="0.00" maxlength={15} inputmode="decimal"><span class="f-pre" data-label="currency"></span></Field></dd>
+			</div>
+			<div data-section="paid" class="s-balance"><dt data-label="balanceDue"></dt><dd data-out="balance"></dd></div>
 		</dl>
 
 		<div class="s-foot">

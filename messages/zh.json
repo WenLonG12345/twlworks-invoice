@@ -29,6 +29,7 @@
 	"addItem": "添加项目",
 	"itemHint": "如需折扣，请添加一个单价为负数的项目。",
 	"tax": "税率 %",
+	"paid": "已付金额",
 	"bank": "银行",
 	"account": "账号",
 	"holder": "户名",
@@ -39,7 +40,12 @@
 	"themes": {
 		"clean": "简洁",
 		"bold": "醒目",
-		"classic": "经典"
+		"classic": "经典",
+		"edge": "侧边",
+		"soft": "柔和",
+		"mono": "打字机",
+		"elegant": "雅致",
+		"poster": "海报"
 	},
 	"accent": "颜色",
 	"accents": {

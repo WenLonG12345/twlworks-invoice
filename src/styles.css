@@ -169,7 +169,7 @@
 	}
 	.themes {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
 		gap: --spacing(2);
 	}
 	.theme {
@@ -236,6 +236,42 @@
 			height: 12px;
 			border: 1px solid var(--accent);
 			background: none;
+		}
+	}
+	.thumb[data-thumb="edge"] {
+		border-left: 6px solid var(--accent);
+	}
+	.thumb[data-thumb="soft"] {
+		border-radius: 6px;
+		background: color-mix(in oklab, var(--accent) 18%, var(--color-paper));
+
+		& i {
+			border-radius: 2px;
+			background: var(--color-paper);
+		}
+		& i:first-child {
+			height: 8px;
+			width: auto;
+			background: var(--accent);
+		}
+	}
+	.thumb[data-thumb="mono"] i:not(:first-child) {
+		height: 0;
+		border-top: 2px dashed var(--accent);
+		background: none;
+	}
+	.thumb[data-thumb="elegant"] i {
+		height: 1px;
+		background: var(--accent);
+	}
+	.thumb[data-thumb="poster"] {
+		& i:first-child {
+			width: auto;
+			height: 11px;
+		}
+		& i:nth-child(2) {
+			height: 3px;
+			background: var(--accent);
 		}
 	}
 	.swatches {
@@ -321,9 +357,6 @@
 			& .btn-primary {
 				order: -1;
 			}
-		}
-		.themes {
-			grid-template-columns: minmax(0, 1fr);
 		}
 		.swatch:has(:checked)::before {
 			box-shadow:
