@@ -21,7 +21,7 @@
 
 .desk {
 	container-type: inline-size;
-	max-width: 210mm;
+	max-width: 960px;
 	margin-inline: auto;
 }
 .sheet {
@@ -46,13 +46,6 @@
 	& [hidden] {
 		display: none !important;
 	}
-	& [data-placeholder]:empty::before {
-		content: attr(data-placeholder);
-		color: #a09a92;
-	}
-	& .s-lines {
-		white-space: pre-line;
-	}
 	& .s-name {
 		font-weight: 700;
 	}
@@ -64,7 +57,7 @@
 		align-items: center;
 		gap: 1.4em;
 	}
-	& [data-img="logo"] {
+	& [data-image="logo"] img {
 		max-width: 14em;
 		max-height: 5.5em;
 		object-fit: contain;
@@ -99,7 +92,6 @@
 		width: 100%;
 		padding-left: 0;
 		text-align: left;
-		white-space: pre-line;
 	}
 	& tr,
 	& .s-sums,
@@ -135,7 +127,7 @@
 		display: flex;
 		gap: 1.4em;
 	}
-	& [data-img="qr"] {
+	& [data-image="qr"] img {
 		object-position: top left;
 		width: 9em;
 		height: 9em;
@@ -191,10 +183,10 @@
 		background: var(--accent);
 		color: white;
 	}
-	& .s-top [data-placeholder]:empty::before {
-		color: rgb(255 255 255 / 0.75);
+	& .s-top {
+		--ghost: rgb(255 255 255 / 0.8);
 	}
-	& [data-img="logo"] {
+	& [data-image="logo"] img {
 		padding: 0.6em;
 		border-radius: 0.5em;
 		background: white;
@@ -285,11 +277,14 @@
 		font-weight: 700;
 	}
 	& .s-number {
+		display: flex;
+		align-items: baseline;
+		gap: 0.25em;
 		color: #b3261e;
 		font-size: 1.6em;
 	}
 	& .s-number::before {
-		content: "No. ";
+		content: "No.";
 		color: var(--accent);
 		font-size: 0.75em;
 	}
@@ -329,6 +324,266 @@
 	}
 }
 
+/* ---------- editing on the paper ---------- */
+
+.sheet {
+	--ghost: #756f68;
+
+	& .f {
+		display: grid;
+		min-width: 1.6em;
+		border-radius: 0.15em;
+	}
+	& .f > * {
+		grid-area: 1 / 1;
+	}
+	& dt .f {
+		display: inline-grid;
+		min-width: 1em;
+		text-align: center;
+	}
+	& .f-text > * {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	/* keeps a height when empty, and after a trailing line break */
+	& .f > span::after {
+		content: "\200b";
+	}
+	& .f > span:empty::before {
+		content: attr(data-placeholder);
+		color: var(--ghost);
+		font-weight: 400;
+		text-decoration: underline dotted;
+		text-underline-offset: 0.2em;
+	}
+	& .f > :is(input, textarea) {
+		width: 0;
+		min-width: 100%;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		outline: 0;
+		border-radius: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		text-align: inherit;
+		resize: none;
+		overflow: hidden;
+		opacity: 0;
+		cursor: text;
+	}
+	& .f > ::placeholder {
+		color: var(--ghost);
+		font-weight: 400;
+		opacity: 1;
+	}
+	& .f:focus-within > :is(input, textarea) {
+		opacity: 1;
+	}
+	& .f:focus-within > span {
+		visibility: hidden;
+	}
+	/* box-shadow, so highlighting never moves the text */
+	& .f:hover {
+		background: color-mix(in srgb, currentColor 9%, transparent);
+		box-shadow: 0 0 0 0.25em color-mix(in srgb, currentColor 9%, transparent);
+	}
+	& .f:focus-within {
+		background: none;
+		box-shadow: none;
+		outline: 0.14em solid #c4702c;
+		outline-offset: 0.25em;
+	}
+	& .f:has([aria-invalid="true"], :user-invalid) {
+		outline: 0.14em solid #b3261e;
+		outline-offset: 0.25em;
+	}
+	& .f-date {
+		min-width: 7.5em;
+	}
+	& .f-date ::-webkit-calendar-picker-indicator {
+		display: none;
+	}
+	& [data-section="subtotal"][data-empty] {
+		display: none;
+	}
+	& [data-section="tax"][data-empty] {
+		color: var(--ghost);
+	}
+
+	& .slot {
+		position: relative;
+		flex: none;
+
+		& > label {
+			display: block;
+			cursor: pointer;
+		}
+		& > label > span {
+			display: grid;
+			place-items: center;
+			padding: 0.8em 1em;
+			border: 1px dashed currentColor;
+			border-radius: 0.4em;
+			color: var(--ghost);
+		}
+		& img:not([hidden]) + span {
+			display: none;
+		}
+		& > label:hover > span {
+			background: color-mix(in srgb, currentColor 9%, transparent);
+		}
+		& > label:has(:focus-visible) {
+			outline: 0.14em solid #c4702c;
+			outline-offset: 0.25em;
+		}
+	}
+	& [data-image="qr"] > label > span {
+		width: 9em;
+		height: 9em;
+		text-align: center;
+	}
+	& .slot > button {
+		position: absolute;
+		top: -0.8em;
+		right: -0.8em;
+		width: 1.6em;
+		height: 1.6em;
+		padding: 0.3em;
+		border-radius: 50%;
+		background: #1c1a18;
+		color: white;
+		box-shadow: 0 0 0 0.12em white;
+	}
+	& td:last-child {
+		position: relative;
+	}
+	& .s-remove {
+		position: absolute;
+		top: 0.45em;
+		right: -2.6em;
+		width: 2.1em;
+		height: 2.1em;
+		padding: 0.5em;
+		border-radius: 0.4em;
+		color: var(--ghost);
+	}
+	& .s-remove:hover {
+		background: #f4e4e2;
+		color: #b3261e;
+	}
+	& .s-cell {
+		display: none;
+	}
+	& .s-add {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4em 1em;
+		margin-top: 1em;
+		color: var(--ghost);
+		font-size: 0.9em;
+	}
+	& .s-add button {
+		padding: 0.5em 0.9em;
+		border: 1px dashed currentColor;
+		border-radius: 0.4em;
+		color: #1c1a18;
+	}
+	& .s-add button:hover {
+		background: #f4f2ee;
+	}
+	&[data-theme="classic"] .s-sums {
+		margin-top: 1em;
+		border-top: 0.12em solid var(--accent);
+	}
+}
+
+/* Phones: A4 would be too small to edit, so the paper reflows. The PDF is still A4. */
+@container (width < 700px) {
+	.sheet[data-theme] {
+		--pad: 1.25em;
+		min-height: 0;
+		/* 16px keeps iOS from zooming in on focus */
+		font-size: 16px;
+
+		& .s-top {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 1.5em;
+		}
+		& .s-title {
+			max-width: none;
+			text-align: left;
+			flex-wrap: wrap;
+		}
+		&[data-theme="clean"] .s-title {
+			font-size: 1.9em;
+		}
+		& .s-strip {
+			flex-wrap: wrap;
+			gap: 1.2em 2em;
+		}
+		& .s-to {
+			flex: 0 0 100%;
+		}
+		& table,
+		& tbody {
+			display: block;
+		}
+		& thead {
+			display: none;
+		}
+		& tbody tr {
+			display: grid;
+			grid-template-columns: 1fr 1.4fr 1.6fr;
+			gap: 0.5em 1em;
+			padding: 1em 0.8em;
+		}
+		& tbody tr:nth-child(odd) td {
+			background: none;
+		}
+		& td {
+			padding: 0;
+			border: 0;
+			text-align: left;
+		}
+		& td:first-child {
+			grid-column: 1 / -1;
+			width: auto;
+			padding: 0 2.5em 0 0;
+		}
+		& td:last-child {
+			position: static;
+			padding: 0;
+			text-align: right;
+		}
+		& tbody tr {
+			position: relative;
+		}
+		& .s-remove {
+			top: 0.2em;
+			right: 0;
+			width: 2.75em;
+			height: 2.75em;
+			padding: 0.8em;
+		}
+		& .s-cell {
+			display: block;
+			color: var(--soft);
+			font-size: 0.85em;
+		}
+		& .s-foot {
+			flex-direction: column;
+			gap: 2em;
+		}
+	}
+}
+
 @media print {
 	/* no page margin, so browsers have no room for their own header and footer */
 	@page {
@@ -339,21 +594,43 @@
 		container-type: normal;
 		max-width: none;
 	}
-	.sheet,
-	.sheet[data-theme="classic"] {
+	.sheet[data-theme] {
 		min-height: 0;
 		box-shadow: none;
+		font-size: 3.5mm;
 		/* repeats the padding on every page of a long invoice */
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
+
+		& [data-empty],
+		& .f > :is(input, textarea),
+		& .slot > button,
+		& .s-remove,
+		& .s-add {
+			display: none;
+		}
+		& .f {
+			min-width: 0;
+			outline: 0;
+			background: none;
+			box-shadow: none;
+		}
+		& .f > span {
+			visibility: visible;
+		}
+		& .f > span::after {
+			content: none;
+		}
+		/* positioned cells are painted last, which scrambles the PDF's text order */
+		& td:last-child {
+			position: static;
+		}
+		&[data-theme="classic"] .s-sums {
+			margin-top: 0;
+			border-top: 0;
+		}
 	}
-	.sheet {
-		font-size: 3.5mm;
-	}
-	.sheet[data-theme="classic"] {
+	.sheet[data-theme="classic"][data-theme] {
 		font-size: 3.75mm;
-	}
-	.sheet [data-placeholder]:empty::before {
-		content: none;
 	}
 }

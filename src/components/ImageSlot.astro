@@ -1,0 +1,20 @@
+---
+interface Props {
+	name: "logo" | "qr";
+	label: string;
+	add: string;
+	remove: string;
+}
+const { name, label, add, remove } = Astro.props;
+---
+
+<div class="slot" data-image={name}>
+	<label>
+		<img alt="" hidden />
+		<span>{add}</span>
+		<input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-label={label} />
+	</label>
+	<button type="button" hidden aria-label={remove} title={remove}>
+		<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+	</button>
+</div>

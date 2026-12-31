@@ -77,7 +77,7 @@ let current: Invoice;
 const numbersInUse = (exceptId = "") =>
 	store
 		.listInvoices()
-		.filter((i) => i.id !== exceptId)
+		.filter((i) => i.id !== exceptId && !isBlank(i))
 		.map((i) => i.number);
 
 /** A fresh invoice that keeps what stays the same from one invoice to the next. */
@@ -131,36 +131,40 @@ function readForm() {
 	});
 }
 
-function setValidity(input: HTMLInputElement, ok: boolean, message: string) {
-	input.setCustomValidity(ok ? "" : message);
-	input.setAttribute("aria-invalid", String(!ok));
-	return ok ? "" : message;
+/** Flags unreadable numbers and returns the first problem, or "". */
+function validate() {
+	const problems: string[] = [];
+	const check = (input: HTMLInputElement, ok: boolean, message: string) => {
+		input.setCustomValidity(ok ? "" : message);
+		input.setAttribute("aria-invalid", String(!ok));
+		if (!ok) problems.push(message);
+	};
+	const nothingYet = current.items.every(isBlankItem);
+	current.items.forEach((item, n) => {
+		const input = (key: keyof Item) =>
+			itemList.children[n].querySelector(
+				`[data-item="${key}"]`,
+			) as HTMLInputElement;
+		check(input("qty"), parseQty(item.qty) !== null, msg.badQty);
+		check(input("rate"), parseRate(item.rate) !== null, msg.badNumber);
+		// a spare empty row is skipped in the PDF, so it must not block saving
+		const required = !isBlankItem(item) || (nothingYet && n === 0);
+		for (const key of ["desc", "qty", "rate"] as const)
+			input(key).required = required;
+	});
+	const tax = control("tax") as HTMLInputElement;
+	check(tax, parseTax(tax.value) !== null, msg.badNumber);
+	(control("due") as HTMLInputElement).min = control("date").value;
+	return problems[0] ?? "";
 }
 
-function validate() {
-	for (const row of itemList.children) {
-		const input = (key: string) =>
-			row.querySelector(`[data-item="${key}"]`) as HTMLInputElement;
-		const qty = input("qty");
-		const rate = input("rate");
-		const error =
-			setValidity(qty, parseQty(qty.value) !== null, msg.badQty) ||
-			setValidity(rate, parseRate(rate.value) !== null, msg.badNumber);
-		// both must run, or a bad rate hides behind a bad quantity
-		setValidity(rate, parseRate(rate.value) !== null, msg.badNumber);
-		(row.querySelector(".error") as HTMLElement).textContent = error;
-	}
-	const tax = control("tax") as HTMLInputElement;
-	$("tax-error").textContent = setValidity(
-		tax,
-		parseTax(tax.value) !== null,
-		msg.badNumber,
-	);
-	(control("due") as HTMLInputElement).min = control("date").value;
+/** Puts text on the paper. Fields left empty stay on screen as prompts but never print. */
+function show(el: HTMLElement, text: string) {
+	el.textContent = text;
+	el.closest(".f")?.toggleAttribute("data-empty", !text.trim());
 }
 
 function render() {
-	validate();
 	const inv = current;
 	const lang = inv.lang === "zh" ? "zh" : "en";
 	const labels = LABELS[lang];
@@ -171,7 +175,6 @@ function render() {
 		inv.items.every((i) => lineAmount(i) !== null);
 	// never show a confident total that leaves out a line we couldn't read
 	const sum = (cents: bigint) => (readable ? money(cents) : "?");
-	const hasTax = (parseTax(inv.tax) ?? 0n) > 0n;
 
 	sheet.lang = lang === "zh" ? "zh-Hans" : "en";
 	sheet.dataset.theme = inv.theme;
@@ -181,54 +184,53 @@ function render() {
 		el.textContent = labels[el.dataset.label as keyof typeof labels];
 
 	const out: Record<string, string> = {
-		...Object.fromEntries(TEXT_FIELDS.map((k) => [k, inv[k].trim()])),
+		...Object.fromEntries(TEXT_FIELDS.map((k) => [k, inv[k]])),
 		date: formatDate(inv.date, lang),
 		due: formatDate(inv.due, lang),
 		subtotal: sum(sums.subtotal),
-		taxLabel: `${labels.tax} (${inv.tax.trim()}%)`,
 		taxAmount: sum(sums.tax),
 		total: sum(sums.total),
 	};
 	for (const el of sheet.querySelectorAll<HTMLElement>("[data-out]"))
-		el.textContent = out[el.dataset.out as string];
+		show(el, out[el.dataset.out as string]);
 
-	$("sheet-items").replaceChildren(
-		...inv.items
-			.filter((i) => !isBlankItem(i))
-			.map((item) => {
-				const amount = lineAmount(item);
-				const rate = parseRate(item.rate);
-				const row = document.createElement("tr");
-				for (const text of [
-					item.desc.trim(),
-					item.qty.trim(),
-					rate === null ? "?" : money(rate),
-					amount === null ? "?" : money(amount),
-				])
-					row.insertCell().textContent = text;
-				return row;
-			}),
-	);
+	inv.items.forEach((item, n) => {
+		const row = itemList.children[n];
+		const amount = lineAmount(item);
+		const rate = parseRate(item.rate);
+		const cells: Record<string, string> = {
+			desc: item.desc,
+			qty: item.qty,
+			rate: rate === null || !item.rate.trim() ? item.rate : money(rate),
+			amount: amount === null ? "?" : money(amount),
+		};
+		row.toggleAttribute("data-empty", isBlankItem(item));
+		for (const el of row.querySelectorAll<HTMLElement>("[data-item-out]"))
+			show(el, cells[el.dataset.itemOut as string]);
+	});
 
-	for (const name of ["logo", "qr"] as const) {
-		const src = store.loadImage(inv[name]);
-		const img = sheet.querySelector(`[data-img="${name}"]`) as HTMLImageElement;
+	for (const slot of sheet.querySelectorAll<HTMLElement>("[data-image]")) {
+		const src = store.loadImage(inv[slot.dataset.image as "logo" | "qr"]);
+		const img = slot.querySelector("img") as HTMLImageElement;
 		img.hidden = !src;
 		if (src) img.src = src;
 		else img.removeAttribute("src");
-		(
-			form.querySelector(`[data-image="${name}"] button`) as HTMLElement
-		).hidden = !src;
+		(slot.querySelector("button") as HTMLElement).hidden = !src;
+		slot.toggleAttribute("data-empty", !src);
 	}
 
-	const show: Record<string, boolean> = {
+	const hasTax = parseTax(inv.tax) !== 0n;
+	const filled: Record<string, boolean> = {
 		due: !!inv.due,
+		subtotal: hasTax,
 		tax: hasTax,
 		notes: !!inv.notes.trim(),
 		pay: !!(inv.bank || inv.account || inv.holder || inv.qr),
 	};
 	for (const el of sheet.querySelectorAll<HTMLElement>("[data-section]"))
-		el.hidden = !show[el.dataset.section as string];
+		el.toggleAttribute("data-empty", !filled[el.dataset.section as string]);
+
+	return validate();
 }
 
 function setStatus(text: string, isError = false) {
@@ -249,18 +251,21 @@ function save() {
 
 function changed() {
 	readForm();
-	render();
+	const problem = render();
 	save();
+	if (problem) setStatus(problem, true);
 }
 
 /* ---------- form events ---------- */
 
 form.addEventListener("submit", (e) => e.preventDefault());
 
-// on document: the theme, colour and language controls sit outside the form element
-document.addEventListener("input", (e) => {
+form.addEventListener("input", (e) => {
 	const el = e.target as HTMLInputElement;
-	if (el.form !== form || el.type === "file") return;
+	if (el.type === "file") return;
+	// names wrap on paper but hold no line breaks; checked here so IME input is left alone
+	if (el.hasAttribute("data-one-line") && el.value.includes("\n"))
+		el.value = el.value.replaceAll("\n", " ");
 	if (el.name === "date" && el.value) {
 		// the date is part of the number, so keep them together until someone types their own
 		const number = control("number");
@@ -268,6 +273,17 @@ document.addEventListener("input", (e) => {
 			number.value = nextNumber(el.value, numbersInUse(current.id));
 	}
 	changed();
+});
+
+// the whole date is the target, not only the browser's small calendar icon
+form.addEventListener("click", (e) => {
+	const el = e.target as HTMLInputElement;
+	if (el.type !== "date") return;
+	try {
+		el.showPicker();
+	} catch {
+		// older browsers: typing the date still works
+	}
 });
 
 $("add-item").addEventListener("click", () => {
@@ -280,7 +296,7 @@ $("add-item").addEventListener("click", () => {
 itemList.addEventListener("click", (e) => {
 	const button = (e.target as Element).closest("[data-remove]");
 	if (!button) return;
-	button.closest("li")?.remove();
+	button.closest("tr")?.remove();
 	if (!itemList.children.length)
 		itemList.append(itemRow({ desc: "", qty: "1", rate: "" }));
 	changed();

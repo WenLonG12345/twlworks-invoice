@@ -1,0 +1,46 @@
+---
+// Text you edit where it sits on the invoice. The span is what shows and prints
+// (and sets the size); the control lies on top and only appears while focused.
+interface Props {
+	label: string;
+	// a field of the invoice, or of one item
+	name?: string;
+	item?: string;
+	placeholder?: string;
+	// "line" wraps but holds no line breaks
+	kind?: "line" | "text" | "short" | "date";
+	required?: boolean;
+	maxlength?: number;
+	inputmode?: "decimal" | "text";
+	autocomplete?: "name" | "off";
+}
+const {
+	label,
+	name,
+	item,
+	placeholder = label,
+	kind = "short",
+	required,
+	maxlength,
+	inputmode,
+	autocomplete = "off",
+} = Astro.props;
+const attrs = {
+	name,
+	"data-item": item,
+	"aria-label": label,
+	required,
+	maxlength,
+	autocomplete,
+};
+const multiline = kind === "line" || kind === "text";
+---
+
+<span class:list={["f", { "f-text": multiline, "f-date": kind === "date" }]}>
+	<span data-out={name} data-item-out={item} data-placeholder={placeholder} aria-hidden="true"></span>
+	{multiline ? (
+		<textarea {...attrs} rows="1" placeholder={placeholder} data-one-line={kind === "line" ? "" : undefined} />
+	) : (
+		<input {...attrs} type={kind === "date" ? "date" : "text"} inputmode={inputmode} placeholder={placeholder} />
+	)}
+</span>

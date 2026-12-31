@@ -17,8 +17,9 @@ bun run format:fix  # before committing
 
 - `src/scripts/invoice.ts`: invoice shape, money maths (integer cents), numbering. No DOM.
 - `src/scripts/store.ts`: localStorage, images, backup and restore.
-- `src/scripts/app.ts`: form, live preview, history.
-- `src/components/Sheet.astro` + `src/sheet.css`: the invoice. One markup, one CSS block per theme.
+- `src/scripts/app.ts`: editing, totals, history.
+- `src/components/Sheet.astro` + `src/sheet.css`: the invoice, which is also the editor. One markup, one CSS block per theme.
+- `src/components/Field.astro`: text edited in place. A span shows, sizes and prints the value; the real input lies on top and appears while focused.
 - `messages/`: page copy. Words printed on the invoice are in `LABELS` in `app.ts`, because the invoice language is separate from the page language.
 
 ## Rules
@@ -29,4 +30,4 @@ bun run format:fix  # before committing
 
 ## Adding a theme
 
-Add its name to `THEMES` in `invoice.ts`, a label in both message files, and a `.sheet[data-theme="..."]` block in `sheet.css`. Use `em` for every size so preview and paper match.
+Add its name to `THEMES` in `invoice.ts`, a label in both message files, and a `.sheet[data-theme="..."]` block in `sheet.css`. Use `em` for every size so screen and paper match. Below 700px the sheet reflows for editing on a phone; the PDF stays A4.
